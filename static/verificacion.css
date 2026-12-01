@@ -1,0 +1,12 @@
+.sender-grid { display:grid; grid-template-columns:minmax(0,760px); gap:24px; align-items:start; }
+.sender-card { padding:28px; }
+.sender-card h2 { margin:0 0 12px; font-size:22px; }
+.sender-card>p { color:#506a65; line-height:1.65; margin-bottom:24px; }
+.sender-form { display:grid; gap:10px; }
+.sender-form label { margin-top:12px; font-size:14px; font-weight:700; color:#23483e; }
+.sender-form input { width:100%; min-height:46px; box-sizing:border-box; background:#fff; }
+.sender-form .hint { margin:0 0 8px; font-size:13px; line-height:1.6; color:#526b64; }
+.sender-form .form-actions { margin-top:16px; }
+.sender-form a { color:#17694f; text-underline-offset:3px; }
+@media(max-width:1000px) { .sender-grid { grid-template-columns:1fr; } }
+@media(max-width:600px) { .sender-card { padding:20px; } .sender-form .btn { width:100%; } }

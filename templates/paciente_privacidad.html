@@ -1,0 +1,42 @@
+{% extends 'paciente_base.html' %}
+{% block title %}Privacidad{% endblock %}
+{% block content %}
+  <div class="pc-heading pc-privacy-heading">
+    <span class="pc-kicker">Información del proyecto</span>
+    <h1>Privacidad en DentiGO</h1>
+    <p>Cómo utilizamos los datos del portal y la conexión con Google Calendar.</p>
+    <p>Actualizado el 23 de noviembre de 2026.</p>
+  </div>
+  <article class="pc-card pc-privacy">
+    <section aria-labelledby="privacy-appointments">
+      <h2 id="privacy-appointments">Cuenta de paciente y citas</h2>
+      <p>DentiGO registra el nombre, correo electrónico y celular que proporcionas para gestionar tu cuenta y tus citas. También guarda los servicios, horarios, estados de las citas y solicitudes que envías mediante el portal. El equipo autorizado del consultorio utiliza esta información para administrar la atención y responder tus solicitudes.</p>
+      <p>Los datos se almacenan en la base de datos del proyecto. El acceso al panel del equipo requiere iniciar sesión y depende de los permisos asignados a cada usuario.</p>
+    </section>
+    <section aria-labelledby="privacy-codes">
+      <h2 id="privacy-codes">Verificación del correo electrónico</h2>
+      <p>Antes de reservar, DentiGO solicita un único código enviado por correo electrónico. El correo y su código se transmiten al servicio de correo configurado por el consultorio. El celular se conserva como dato de contacto y no recibe códigos por WhatsApp. El mensaje de verificación no incluye información clínica.</p>
+      <p>El código vence a los 10 minutos y sólo sirve para la solicitud de cita indicada. El servidor conserva su resultado de verificación y limita los intentos y reenvíos. Los datos y códigos pendientes de envío se almacenan cifrados; el código de la cola se elimina después del envío o al vencer.</p>
+    </section>
+    <section aria-labelledby="privacy-google">
+      <h2 id="privacy-google">Conexión con Google Calendar</h2>
+      <p>La conexión es opcional para cada odontólogo y requiere su autorización en Google. DentiGO recibe el identificador de su cuenta y su correo electrónico para comprobar que corresponden a la cuenta asociada por el administrador.</p>
+      <p>El permiso de Calendar permite administrar los calendarios creados por DentiGO. La aplicación conserva el identificador del calendario, las referencias de los eventos y el estado de sincronización. Los tokens de acceso y renovación se guardan cifrados en el servidor para mantener la conexión autorizada.</p>
+    </section>
+    <section aria-labelledby="privacy-events">
+      <h2 id="privacy-events">Información enviada a Google</h2>
+      <p>DentiGO crea un calendario con el nombre del odontólogo. El contenido de cada evento se limita al servicio, código de cita, horario y ubicación del consultorio; no incluye datos clínicos, nombres de pacientes ni listas de asistentes. Google procesa esta información conforme a su <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">política de privacidad</a>.</p>
+      <p>El uso de la información recibida de las API de Google se limita a verificar la cuenta y sincronizar este calendario, de acuerdo con la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Política de Datos de Usuario de los Servicios de API de Google</a>, incluidos sus requisitos de uso limitado.</p>
+      <p>La sincronización va de DentiGO a Google Calendar: las nuevas citas, reprogramaciones y cancelaciones se gestionan desde DentiGO. Los cambios realizados directamente en Google no modifican la agenda de DentiGO.</p>
+    </section>
+    <section aria-labelledby="privacy-disconnect">
+      <h2 id="privacy-disconnect">Desconectar y revocar el acceso</h2>
+      <p>El administrador puede abrir Configuración → Profesionales, entrar en la sincronización del odontólogo y seleccionar «Desconectar Google». Esto elimina los tokens guardados por DentiGO y detiene las actualizaciones automáticas.</p>
+      <p>El odontólogo también puede revocar el acceso desde las <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">conexiones de su cuenta de Google</a>. Los eventos y el calendario ya publicados permanecen en Google y pueden gestionarse o eliminarse allí. Desconectar Google conserva las citas y el historial administrativo de DentiGO.</p>
+    </section>
+    <section aria-labelledby="privacy-contact">
+      <h2 id="privacy-contact">Contacto del proyecto</h2>
+      <p>Para consultas sobre tus datos o solicitudes de corrección o eliminación, escribe a <a href="mailto:c.ballesteros@utp.edu.co">c.ballesteros@utp.edu.co</a>.</p>
+    </section>
+  </article>
+{% endblock %}

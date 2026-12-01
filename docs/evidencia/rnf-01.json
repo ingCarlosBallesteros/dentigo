@@ -1,0 +1,19 @@
+{
+  "completa": true,
+  "utc": "2026-11-09T18:59:50.342202+00:00",
+  "usuarios": 50,
+  "segundos": 901.02,
+  "solicitudes": 4500,
+  "errores": 0,
+  "p95_ms": 143.51,
+  "p50_ms": 20.76,
+  "recursos": {
+    "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "arquitectura": "arm64",
+    "cpu_logicos": 8,
+    "python": "3.13.2",
+    "mysql": "8.4.11"
+  },
+  "alcance": "Endpoint Flask con test_client, MySQL real, datos ficticios, excluye red externa, proxy y entrega de WhatsApp.",
+  "cumple_umbral": true
+}

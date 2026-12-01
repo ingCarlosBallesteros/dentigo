@@ -1,0 +1,11 @@
+{
+  "fecha_utc": "2026-11-09T18:49:06.521429+00:00",
+  "mysql": "8.4.11",
+  "alcance": "Restauración aislada sobre el mismo Mac. Verificada lectura MySQL, sesión autorizada y panel; no simula pérdida física del equipo.",
+  "tablas_recuperadas": 19,
+  "respaldo_bytes": 40332,
+  "segundos_crear_respaldo": 0.138,
+  "segundos_restaurar_y_verificar": 0.434,
+  "esquema_recuperado": "dentigo_recuperado_520e536fbe65",
+  "resultado": "ok"
+}

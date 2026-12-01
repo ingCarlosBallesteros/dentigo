@@ -1,0 +1,30 @@
+DentiGO 2 · Consultorio digital
+================================
+
+1. En el Escritorio abre dentigo y haz doble clic en «Iniciar DentiGO.command».
+   Mantén abierta la ventana de Terminal mientras uses el consultorio.
+
+2. PARA EL PACIENTE: http://127.0.0.1:8765/pacientes
+   Pulsa «Agendar una cita». Escoge servicio, profesional, fecha y hora.
+   Ingresa nombre, correo y celular. Escribe 0000 para confirmar la cita.
+   Este código es simulado y no se envía por correo ni por SMS. «Mis citas» permite
+   consultarla, cambiar el horario, descargarla al calendario o cancelarla.
+   Pulsa «Crear cuenta de paciente» para tener tu propio panel de citas,
+   pagos, perfil y ubicación. Para volver, elige «Ingresar».
+   Genera tu clave de recuperación de contraseña desde «Mi perfil».
+   Si usas el portal como invitado, guarda la clave de «Mi acceso».
+
+3. PARA EL EQUIPO: http://127.0.0.1:8765/login
+   Usa tu cuenta habitual. La primera contraseña de una instalación nueva
+   aparece al abrir «Ver acceso inicial.command». Revisa la agenda semanal,
+   crea citas desde recepción y responde en «Atención humana».
+
+Para una exposición, usa datos ficticios y muestra el portal y la agenda en
+dos pestañas. El chatbot web funciona sin WhatsApp. Si deseas conectar un
+número real del consultorio, sigue docs/WhatsApp.md. Esta copia es local:
+otras personas no pueden acceder al enlace de tu Mac desde internet.
+
+Para cerrar la aplicación: Control+C en la Terminal del lanzador.
+Las citas se conservan en MySQL. No borres ni compartas .local, .venv o .env.
+
+Más información: README.md y docs/Portal.md.

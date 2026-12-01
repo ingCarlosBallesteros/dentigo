@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar operación{% endblock %}
+{% block body %}
+<a class="ops-back" href="{{url_for('ops.detail',code=a.code) if a else url_for('ops.new')}}">‹ Volver sin aplicar</a>
+<div class="page-heading"><div><p class="eyebrow">RECEPCIÓN · CONFIRMACIÓN</p><h1>{{{'create':'Revisar la reserva','move':'Revisar el cambio','cancel':'Revisar la cancelación'}[op]}}</h1><p class="muted">Comprueba los datos antes de continuar.</p></div></div>
+<section class="card ops-body ops-review">
+<p class="eyebrow">{{a.code if a else 'NUEVA CITA PRESENCIAL'}}</p><h2>{{name}}</h2>
+<dl class="ops-facts">
+    {% if op=='create' %}<dt>Correo electrónico</dt><dd class="ops-person">{{email}}</dd><dt>Celular</dt><dd>{{phone}}</dd>{% endif %}
+    <dt>Servicio</dt><dd>{{svc.name}}</dd>
+    {% if a %}<dt>Horario actual</dt><dd>{{a.local_start|opdate}}<br>{{a.local_start.strftime('%H:%M')}} – {{a.local_end.strftime('%H:%M')}} · {{a.professional.name}}</dd>{% endif %}
+    {% if start %}<dt>{{'Nuevo horario' if a else 'Horario solicitado'}}</dt><dd>{{start|opdate}}<br>{{start.strftime('%H:%M')}} – {{end.strftime('%H:%M')}} · {{pro.name}}</dd>{% endif %}
+    <dt>Zona horaria</dt><dd>{{zone}}</dd>
+</dl>
+{% if op=='cancel' %}<p class="ops-warning">La cancelación liberará esta franja. Para volver a ocuparla será necesaria otra reserva.</p>{% endif %}
+{% if op=='create' %}
+    <h3>Verifica el correo del paciente</h3>
+    <p>El paciente debe facilitar el código enviado a su correo electrónico. La cita se registra al validar ese código y confirmar la reserva. El celular queda como dato de contacto.</p>
+    <p class="hint">El horario continúa disponible hasta completar la confirmación.</p>
+    {% if verification.simulation %}<p class="ops-warning">Modo de pruebas: el código que se muestra aquí no se envía.</p>{% endif %}
+    {% if verification.status in ['expired','locked','consumed'] %}
+        <p class="ops-warning" role="alert">{{{'expired':'El código venció. Inicia una nueva reserva para recibir otro.','locked':'Se agotaron los intentos del código. Solicita su reenvío cuando esté disponible.','consumed':'Esta verificación ya se utilizó.'}[verification.status]}}</p>
+    {% endif %}
+    {% for channel, label in [('email','Correo electrónico')] %}
+        {% set delivery=verification[channel] %}
+        <div class="notice">
+            <strong>{{label}} · {{delivery.destination}}</strong>
+            <p>{% if delivery.verified %}Correo verificado.{% elif delivery.status=='queued' %}Código pendiente de envío.{% elif delivery.status=='accepted' %}El proveedor aceptó el envío. Comprueba la recepción del código.{% elif delivery.status=='uncertain' %}No pudimos confirmar el envío. Si el código no llega, solicita otro cuando se habilite el reenvío.{% elif delivery.status=='failed' %}No se pudo enviar el código. Comprueba el contacto y vuelve a intentarlo.{% elif delivery.status=='simulated' %}Código de prueba: <strong>{{delivery.simulation_code}}</strong>.{% else %}Esperando la verificación del código.{% endif %}</p>
+            {% if not delivery.verified and verification.status not in ['consumed','expired'] %}
+            <form method="post" action="{{url_for('ops.verification_code')}}">
+                <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+                <input type="hidden" name="intent" value="{{token}}">
+                <button class="btn secondary" name="canal" value="{{channel}}"{% if delivery.retry_after > 0 %} disabled{% endif %}>Reenviar código de {{label}}</button>
+                {% if delivery.retry_after > 0 %}<span class="hint">Disponible en {{delivery.retry_after}} segundos. Actualiza el estado para comprobarlo.</span>{% endif %}
+            </form>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <form method="post" action="{{url_for('ops.verification_code')}}" class="ops-actions">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        <input type="hidden" name="intent" value="{{token}}">
+        <button class="btn secondary" name="canal" value="estado">Actualizar estado del código</button>
+    </form>
+{% endif %}
+<form method="post" action="{{url_for('ops.confirm')}}" class="ops-book">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    <input type="hidden" name="intent" value="{{token}}">
+    {% if op=='create' %}
+        {% if code_error %}<p id="desk-code-error" class="ops-warning" role="alert">{{code_error}}</p>{% endif %}
+        {% for channel, label in [('email','correo electrónico')] %}
+            {% if not verification[channel].verified %}
+            <div>
+                <label for="desk-code-{{channel}}">Código de {{label}}</label>
+                <input id="desk-code-{{channel}}" name="codigo_{{channel}}" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" size="8" autocomplete="one-time-code"{% if code_error %} aria-describedby="desk-code-error"{% endif %}>
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    <div class="ops-actions">
+        <button class="btn {{'ops-danger' if op=='cancel' else 'primary'}}" name="confirmar" value="si"{% if op=='create' and verification.status in ['expired','locked','consumed'] %} disabled{% endif %}>{{{'create':'Validar código y confirmar reserva','move':'Confirmar reprogramación','cancel':'Confirmar cancelación'}[op]}}</button>
+        <a class="btn secondary" href="{{url_for('ops.detail',code=a.code) if a else url_for('panel.agenda')}}">Dejar sin cambios</a>
+    </div>
+</form>
+</section>
+{% endblock %}

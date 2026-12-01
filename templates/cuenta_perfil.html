@@ -1,0 +1,48 @@
+{% extends 'paciente_base.html' %}
+{% block title %}Mi perfil{% endblock %}
+{% macro actual(id) %}
+  <label class="pc-field" for="{{ id }}">Contraseña actual<input id="{{ id }}" name="password_actual" type="password" autocomplete="current-password" required maxlength="200"></label>
+{% endmacro %}
+{% macro hidden(action) %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="accion" value="{{ action }}">
+{% endmacro %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='cuenta.css') }}">{% endblock %}
+{% block content %}
+<header class="pc-heading"><h1>Mi perfil</h1><p>Administra tus datos de contacto y el acceso a tu cuenta.</p></header>
+{% if error %}<div class="pc-error" role="alert">{{ error }}</div>{% endif %}
+{% if recovery_code %}
+<section class="pc-card pc-success" aria-labelledby="new-key" role="status" tabindex="-1">
+  <h2 id="new-key">Guarda tu clave de recuperación</h2>
+  <p>Esta clave se muestra una sola vez. Guárdala en privado para recuperar tu contraseña.</p>
+  <label class="pc-field">Clave privada<input value="{{ recovery_code }}" readonly autocomplete="off" spellcheck="false"></label>
+</section>
+{% endif %}
+<div class="pc-grid pc-profile-grid">
+<section class="pc-card"><h2>Datos de contacto</h2>
+  <form method="post" class="pc-form">{{ hidden('contacto') }}
+    <label class="pc-field">Nombre y apellido<input name="nombre" required autocomplete="name" minlength="2" maxlength="80" value="{{ request.form.get('nombre', cuenta.nombre) if request.form.get('accion') == 'contacto' else cuenta.nombre }}"></label>
+    <label class="pc-field">Correo electrónico<input type="email" name="correo" required autocomplete="email" maxlength="254" value="{{ request.form.get('correo', cuenta.correo) if request.form.get('accion') == 'contacto' else cuenta.correo }}"></label>
+    <label class="pc-field">Número de celular<input type="tel" name="celular" required autocomplete="tel" maxlength="50" value="{{ request.form.get('celular', cuenta.celular) if request.form.get('accion') == 'contacto' else cuenta.celular }}"></label>
+    {{ actual('contact-password') }}
+    <button class="pc-button">Guardar datos</button>
+  </form>
+</section>
+<section class="pc-card">
+  <h2>Seguridad</h2>
+  <details><summary>Cambiar contraseña</summary>
+    <form method="post" class="pc-form">{{ hidden('password') }}{{ actual('security-password') }}
+      <label class="pc-field">Nueva contraseña<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="200"><small>Usa al menos 12 caracteres.</small></label>
+      <label class="pc-field">Repite la nueva contraseña<input type="password" name="confirmar" autocomplete="new-password" required minlength="12" maxlength="200"></label>
+      <button class="pc-button">Actualizar contraseña</button>
+    </form>
+  </details>
+  <details><summary>Clave personal de recuperación</summary>
+    <p>Genera y guarda esta clave para recuperar el acceso si olvidas tu contraseña. Al generar otra, la anterior caduca.</p>
+    <form method="post" class="pc-form">{{ hidden('clave') }}{{ actual('recovery-password') }}
+      <button class="pc-button">Generar clave privada</button>
+    </form>
+  </details>
+</section>
+</div>
+{% endblock %}

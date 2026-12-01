@@ -1,0 +1,99 @@
+:root {
+  --pc-ink: #173c38; --pc-soft: #496761; --pc-green: #11645a; --pc-line: #cfded6;
+  --pc-mint: #c2f4d8; --pc-paper: #f5f8f4; --pc-card: #fff;
+  color: var(--pc-ink); background: var(--pc-paper);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  line-height: 1.5; -webkit-text-size-adjust: 100%;
+}
+* {box-sizing: border-box}
+body {margin: 0; display: flex; flex-direction: column; min-height: 100vh}
+a {color: var(--pc-green); text-underline-offset: .18em}
+button,input,select,textarea {font: inherit}
+button {cursor: pointer}
+button:disabled {cursor: wait; opacity: .65}
+:focus-visible {outline: 3px solid #b87716; outline-offset: 3px}
+svg {flex: none; vertical-align: middle}
+h1,h2,h3,p,dl,dd {margin: 0}
+h1,h2 {line-height: 1.13; text-wrap: balance}
+h1 {font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(2rem,4.4vw,3.6rem); letter-spacing: -.045em}
+h2 {font-size: clamp(1.23rem,2.4vw,1.6rem); letter-spacing: -.034em}
+input,textarea,select {max-width: 100%}
+[hidden] {display: none!important}
+.pc-skip {position: absolute; top: -100px; left: 12px; padding: 10px; background: white; z-index: 3}
+.pc-skip:focus {top: 8px}
+.pc-frame {width: min(100% - 64px,1180px); margin-inline: auto}
+.pc-main {padding-block: clamp(24px,4vw,55px) 60px; flex: 1; min-width: 0}
+.pc-header {background: #fff; border-bottom: 1px solid var(--pc-line)}
+.pc-headrow,.pc-session,.pc-session>a,.pc-session button,.pc-navrow,.pc-brand,.pc-public-link,.pc-actions,.pc-foot>div {display: flex; align-items: center}
+.pc-headrow {min-height: 70px; gap: 20px}
+.pc-brand {text-decoration: none; color: #173d38; font-size: 1.58rem; font-weight: 790; letter-spacing: -.075em}
+.pc-brand b {color: var(--pc-green); font-weight: inherit}
+.pc-brand>span {display: grid; place-items: center; width: 35px; height: 35px; margin-right: 7px; color: #0b5045; background: var(--pc-mint); border-radius: 10px}
+.pc-site {border-left: 1px solid var(--pc-line); padding-left: 20px; font-size: .87rem; color: var(--pc-soft)}
+.pc-session,.pc-public-link {margin-left: auto; gap: 15px}
+.pc-session>a,.pc-session button,.pc-public-link {text-decoration: none; gap: 6px; font-size: .89rem; font-weight: 650}
+.pc-session button {border: 0; border-left: 1px solid var(--pc-line); padding: 7px 0 7px 15px; color: var(--pc-soft); background: none}
+.pc-nav {border-top: 1px solid #e7eeea}
+.pc-navrow {column-gap: clamp(12px,3vw,36px); overflow-x: auto; scrollbar-width: thin}
+.pc-navrow a {display: inline-flex; align-items: center; gap: 7px; padding: 12px 1px; white-space: nowrap; text-decoration: none; font-size: .9rem; color: var(--pc-soft); border-bottom: 3px solid transparent}
+.pc-navrow a[aria-current] {color: var(--pc-green); font-weight: 700; border-bottom-color: var(--pc-green)}
+.pc-kicker {font-size: .74rem; letter-spacing: .1em; font-weight: 750; text-transform: uppercase; color: var(--pc-green)}
+.pc-heading {margin-bottom: 24px}
+.pc-heading p {margin-top: 8px; color: var(--pc-soft)}
+.pc-card {padding: clamp(20px,3vw,32px); background: var(--pc-card); border: 1px solid var(--pc-line); border-radius: 20px; min-width: 0}
+.pc-card h2+p {margin-top: 10px}
+.pc-grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px}
+.pc-actions {gap: 11px; flex-wrap: wrap}
+.pc-button,.pc-secondary {background: var(--pc-green); color: #fff; border: 1px solid var(--pc-green); min-height: 43px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-weight: 650; border-radius: 10px; text-decoration: none; padding: 9px 17px; line-height: 1.3; text-align: center}
+.pc-secondary {background: #fff; color: var(--pc-green); border-color: var(--pc-line)}
+.pc-button:hover {background: #0a4d44; color: #fff}
+.pc-secondary:hover {background: #edf7f0; color: var(--pc-ink)}
+.pc-muted {color: var(--pc-soft)}
+.pc-error,.pc-success {margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; overflow-wrap: anywhere}
+.pc-error {background: #fdf0ee; color: #8d352d; border: 1px solid #e6c4bd}
+.pc-success {background: #e7f5eb; color: #25573b; border: 1px solid #bfdbc7}
+.pc-form,.pc-field {display: grid; min-width: 0; gap: 15px}
+.pc-field {gap: 5px; font-weight: 620}
+.pc-form label {font-size: .91rem}
+.pc-form input:not([type=hidden]):not([type=checkbox]),.pc-form select,.pc-form textarea,.pc-field input:not([type=checkbox]) {width: 100%; padding: 10px 12px; border: 1px solid #afc6b9; border-radius: 8px; min-height: 44px; color: var(--pc-ink); background: #fff; font-weight: 450}
+.pc-foot {border-top: 1px solid var(--pc-line); background: #edf3ed}
+.pc-foot>div {justify-content: space-between; gap: 12px; padding-block: 19px; font-size: .86rem; flex-wrap: wrap}
+.pc-foot a {text-decoration: none}
+.pc-place {display: grid; grid-template-columns: minmax(0,1.15fr) minmax(240px,.85fr); align-items: stretch; overflow: hidden; padding: 0}
+.pc-place-info {padding: clamp(22px,4vw,42px)}
+.pc-place-info h2 {margin-top: 9px; font-size: clamp(1.8rem,3.8vw,2.8rem); font-family: Georgia,serif; font-weight: 500}
+.pc-place-info dl {display: grid; gap: 15px; margin: 22px 0}
+.pc-place-info dt {font-weight: 700; font-size: .81rem; color: var(--pc-soft)}
+.pc-place-info dd {overflow-wrap: anywhere}
+.pc-place>img {width: 100%; height: 100%; min-height: 270px; object-fit: cover}
+@media(max-width:700px){
+  .pc-frame {width: min(100% - 32px,1180px)}
+  .pc-site {display: none}
+  .pc-headrow {min-height: 60px; gap: 8px}
+  .pc-session {min-width: 0; gap: 8px}
+  .pc-session a {min-width: 0}
+  .pc-session a span {max-width: 22vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+  .pc-navrow {column-gap: 19px}
+  .pc-navrow a {font-size: .83rem}
+  .pc-grid,.pc-place {grid-template-columns: 1fr}
+  .pc-place>img {min-height: 0; height: 150px}
+}
+@media print {
+  .pc-header,.pc-foot,.pc-actions,.pc-skip {display: none}
+  body,.pc-card {background: white}
+  .pc-main {width: 100%; padding: 0}
+}
+.pc-location-actions {margin-top: 20px}
+
+.pc-link-visit {margin: 0 0 12px; color: var(--pc-soft); font-size: .92rem}
+
+.pc-guide {margin-top: 20px}
+.pc-guide h2 {margin-bottom: 12px}
+.pc-guide details {border-top: 1px solid var(--pc-line); padding-block: 12px}
+.pc-guide summary {font-size: .95rem; font-weight: 650; cursor: pointer}
+.pc-guide p {max-width: 80ch; margin: 7px 0 0; color: var(--pc-soft); overflow-wrap: anywhere}
+.pc-privacy-heading,.pc-privacy {max-width: 880px; margin-inline: auto}
+.pc-privacy {line-height: 1.7}
+.pc-privacy section+section {margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--pc-line)}
+.pc-privacy p+p {margin-top: 12px}
+.pc-privacy a {color: var(--pc-green); text-underline-offset: 3px; overflow-wrap: anywhere}

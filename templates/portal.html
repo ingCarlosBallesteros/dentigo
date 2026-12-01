@@ -1,0 +1,348 @@
+{% from 'ui.html' import icon with context -%}
+{% from 'ficha_principal.html' import ficha_principal with context -%}
+{% macro price(item) -%}
+  {% if item.publish_price and item.price is not none -%}
+    $ {{ "{:,.0f}".format(item.price)|replace(",",".") }} COP
+  {%- else -%}Consultar tarifa{%- endif %}
+{%- endmacro %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b3039">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Portal de pacientes · DentiGO</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='portal-assets/icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+  {% if principal %}<link rel="stylesheet" href="{{ url_for('static', filename='perfil_principal.css') }}">{% endif %}
+  <script defer src="{{ url_for('static', filename='portal.js') }}"></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Saltar al contenido</a>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <a class="wordmark" href="#principal" aria-label="DentiGO, inicio"><span class="mark">{{ icon('tooth',25) }}</span>Denti<span class="go">GO</span></a>
+      <span class="site-kind">Portal de pacientes</span>
+      <nav aria-label="Navegación principal">
+        {% if profesionales %}<a href="#profesionales">Profesionales</a>{% endif %}
+        <a href="#servicios">Servicios</a>
+        <a href="#planes">Planes</a>
+        <a href="{{ url_for('paciente_info.sede') }}">Ubicación</a>
+      </nav>
+      <a class="patient-signin" href="{{ url_for('paciente.inicio' if cuenta else 'cuenta.ingresar') }}">{{ icon('contacts',17) }} {{ 'Mi cuenta' if cuenta else 'Ingresar' }}</a>
+    </div>
+  </header>
+
+  <main id="principal">
+    <section class="welcome" aria-labelledby="hero-title">
+      <div class="frame welcome-inner">
+        <div class="cover">
+          <span class="overline"><span class="green-dot"></span> Consultorio en línea</span>
+          <h1 id="hero-title">Tu cita,<br><em>a un mensaje.</em></h1>
+          <p>Encuentra un horario, reserva tu visita y gestiona tus citas desde el asistente del consultorio.</p>
+          <div class="cover-actions">
+            <button type="button" class="btn mint" data-command="Agendar">{{ icon('calendar',18) }} Agendar una cita</button>
+            <a class="subtle-link" href="{{ url_for('paciente.inicio' if cuenta else 'cuenta.registro') }}">{{ 'Ir a mi panel' if cuenta else 'Crear cuenta de paciente' }} {{ icon('arrow',15) }}</a>
+          </div>
+          <img class="tooth-art" src="{{ url_for('static', filename='portal-assets/sello.webp') }}" alt="">
+          <div class="clinic-sign">
+            <span class="clinic-icon">{{ icon('tooth',21) }}</span>
+            {% if principal %}
+              <div><span>DOCTORA PRINCIPAL DEL PROYECTO</span><strong><a href="#doctora-principal">{{ principal.profesional.name }} {{ icon('arrow',13) }}</a></strong></div>
+            {% else %}
+              <div><span>TE ATIENDE</span><strong>{{ clinic.clinic_name }}</strong></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <section class="assistant" id="asistente" aria-labelledby="bot-title">
+          <header class="bot-head">
+            <span class="bot-avatar">{{ icon('spark',25) }}</span>
+            <div><span class="micro">ASISTENTE VIRTUAL</span><h2 id="bot-title">DentiGO Chat</h2></div>
+            <button class="access-btn" type="button" data-access aria-haspopup="dialog" title="Gestionar mi acceso privado">{{ icon('shield',17) }} Mi acceso</button>
+          </header>
+          <div class="view-switch" role="group" aria-label="Vista del asistente">
+            <button id="chat-tab" type="button" aria-controls="chat-pane" aria-pressed="true">{{ icon('chat',15) }} Conversación</button>
+            <button id="visits-tab" type="button" aria-controls="visits-pane" aria-pressed="false">{{ icon('calendar',15) }} Mis citas <span id="visit-count" hidden></span></button>
+          </div>
+          <div class="chat-pane" id="chat-pane">
+            <div class="scroll-chat" id="chat-scroll" tabindex="0" aria-label="Historial y opciones">
+              <div id="messages" role="log" aria-label="Mensajes" aria-live="polite" aria-relevant="additions"></div>
+              <section id="greeting" aria-label="Iniciar conversación">
+                <p class="bot-caption"><span></span> Asistente DentiGO</p>
+                <div class="welcome-msg">¡Hola! ¿Qué te gustaría saber del consultorio?</div>
+                <div class="starter">
+                  <button data-command="Agendar" type="button">{{ icon('calendar',16) }} Agendar cita</button>
+                  <button data-command="DOCTORES" type="button">{{ icon('contacts',16) }} Ver doctores</button>
+                  <button data-command="Servicios" type="button">{{ icon('tooth',16) }} Consultar servicios</button>
+                  <button data-command="Planes" type="button">{{ icon('book',16) }} Conocer planes</button>
+                  <button data-command="Asesor" type="button">{{ icon('contacts',16) }} Hablar con recepción</button>
+                </div>
+              </section>
+              <div id="choices" class="choices" aria-label="Respuestas sugeridas"></div>
+            </div>
+            <form id="compose">
+              <div class="input-wrap">
+                <label class="sr" id="chat-label" for="chat-input">Mensaje para DentiGO</label>
+                <input id="chat-input" name="message" type="text" maxlength="1000" autocomplete="off" enterkeyhint="send" aria-describedby="chat-hint" placeholder="Pregunta por un servicio, precio u horario…" required>
+                <button class="send" type="submit" aria-label="Enviar mensaje">{{ icon('send',19) }}</button>
+              </div>
+              <div class="compose-foot">
+                <small id="chat-hint">Solo consultas administrativas. No envíes datos clínicos.</small>
+                <button class="text-btn" type="button" id="back-menu" hidden>Menú</button>
+              </div>
+            </form>
+          </div>
+          <section id="visits-pane" hidden tabindex="-1" aria-label="Mis próximas citas">
+            <div class="visits-list" id="visits-list"></div>
+            <button type="button" class="text-btn" data-access aria-haspopup="dialog">Usar una clave de acceso</button>
+          </section>
+          <div class="network" id="network" role="status" hidden></div>
+          <noscript><p class="network">Activa JavaScript para usar el chat. Puedes consultar el catálogo y los datos del consultorio más abajo.</p></noscript>
+        </section>
+      </div>
+    </section>
+
+    {% if principal %}<div class="frame perfil-portada">{{ ficha_principal(principal) }}</div>{% endif %}
+    {% if profesionales %}
+    <section class="directory-band" id="profesionales" aria-labelledby="professionals-title">
+      <div class="frame section directory">
+        <div class="directory-heading">
+          <h2 id="professionals-title">Equipo <em>odontológico</em></h2>
+          <span class="directory-total" id="directory-count" role="status">{{ profesionales|length }} {{ 'profesional' if profesionales|length == 1 else 'profesionales' }}</span>
+        </div>
+        <div class="directory-tools" id="directory-tools" hidden>
+          <label class="directory-field">
+            <span>Nombre o especialidad</span>
+            <span class="directory-search">{{ icon('search',18) }}<input type="search" id="directory-query" autocomplete="off" placeholder="Buscar profesional"></span>
+          </label>
+          <label class="directory-field">
+            <span>Servicio</span>
+            <select id="directory-service">
+              <option value="">Todos los servicios</option>
+              {% for s in services %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="directory-grid" id="directory-grid">
+          {% for professional in profesionales %}
+          {% set offered = professional.services | selectattr('active') | list %}
+          {% set parts = professional.name.replace('Dra. ', '').replace('Dr. ', '').split() %}
+          <article class="professional-card" data-professional="{{ professional.id }}" data-services="{{ offered|map(attribute='id')|join(' ') }}">
+            <div class="professional-heading">
+              <span class="professional-initials" aria-hidden="true">{{ parts[0][:1]|upper if parts else '' }}{{ parts[-1][:1]|upper if parts|length > 1 else '' }}</span>
+              <div><h3>{{ professional.name }}</h3>{% if professional.specialty %}<p class="professional-specialty">{{ professional.specialty }}</p>{% endif %}</div>
+            </div>
+            {% if offered %}
+            <ul class="professional-services" aria-label="Servicios que atiende">
+              {% for s in offered %}<li data-offer-id="{{ s.id }}" data-duration="{{ s.duration }}">{{ s.name }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% if principal and principal.profesional_id == professional.id %}
+            <a class="schedule-open" href="#doctora-principal">{{ icon('pin',16) }} Consultar su consultorio <span aria-hidden="true">→</span></a>
+            {% elif offered %}
+            <button type="button" class="schedule-open" aria-haspopup="dialog" aria-label="Ver horarios con {{ professional.name }}" data-show-schedule>{{ icon('calendar',16) }} Ver horarios <span aria-hidden="true">→</span></button>
+            {% else %}
+            <p class="directory-note">Consulta sus servicios con recepción.</p>
+            <button type="button" class="schedule-open" data-command="Asesor">Hablar con recepción {{ icon('arrow',16) }}</button>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        <div id="directory-empty" class="directory-empty" hidden>
+          <p>No encontramos profesionales con esos filtros.</p>
+          <button type="button" class="text-btn" id="directory-reset">Ver todo el equipo</button>
+        </div>
+        <button type="button" class="btn outline directory-more" id="directory-more" hidden>Ver más profesionales</button>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="frame section catalog" id="servicios" aria-labelledby="services-title">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow"><i></i> CATÁLOGO DE DENTIGO</p>
+          <h2 id="services-title">Servicios odontológicos</h2>
+        </div>
+        <p>{% if principal %}Estas tarifas y horarios corresponden al proyecto DentiGO. Para una cita con la Dra. Porras, <a href="#doctora-principal">consulta su ficha</a>.{% else %}Elige un servicio para consultar su disponibilidad en la agenda.{% endif %}</p>
+      </div>
+      <div class="service-grid">
+        {% for s in services %}
+          <article class="service" data-service-id="{{ s.id }}">
+            <div class="card-kicker">
+              <span class="service-icon">{{ icon(['tooth','calendar','spark'][loop.index0 % 3],22) }}</span>
+              <span class="duration">{{ icon('clock',14) }} {{ s.duration }} min</span>
+            </div>
+            <h3>{{ s.name }}</h3>
+            {% if s.description %}<p>{{ s.description }}</p>{% endif %}
+            <div class="card-end">
+              <strong>{{ price(s) }}</strong>
+              <button type="button" data-command="AGENDAR SERVICIO {{ s.id }}" aria-label="Ver horarios de {{ s.name }}">Ver horarios {{ icon('arrow',16) }}</button>
+            </div>
+          </article>
+        {% else %}
+          <p>El consultorio aún no ha publicado servicios. <button type="button" class="inline-btn" data-command="Asesor">Consultar con recepción</button></p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="plan-band" id="planes" aria-labelledby="plans-title">
+      <div class="frame split-section">
+        <div>
+          <p class="eyebrow"><i></i> PLANES VIGENTES</p>
+          <h2 id="plans-title">Planes de <br>DentiGO</h2>
+          <p class="muted">Compara el valor de cada plan, las visitas que incluye y cómo programarlas.</p>
+        </div>
+        <div class="plans">
+          {% for p in plans %}
+            <article>
+              <div>
+                <h3>{{ p.name }}</h3>
+                {% if p.benefits %}<p>{{ p.benefits }}</p>{% endif %}
+                <small>{{ price(p) }}</small>
+                {% if p.conditions or p.valid_from or p.valid_to %}
+                <details class="plan-terms">
+                  <summary>Condiciones de {{ p.name }}</summary>
+                  {% if p.conditions %}<p>{{ p.conditions }}</p>{% endif %}
+                  {% if p.valid_from or p.valid_to %}<p>Vigencia{% if p.valid_from %} desde el {{ p.valid_from.strftime('%d/%m/%Y') }}{% endif %}{% if p.valid_to %} hasta el {{ p.valid_to.strftime('%d/%m/%Y') }}{% endif %}.</p>{% endif %}
+                </details>
+                {% endif %}
+              </div>
+              <button class="round-link" type="button" data-command="VER PLAN {{ p.id }}" title="Ver plan en el chat" aria-label="Ver {{ p.name }} en el chat">{{ icon('chat',19) }}</button>
+            </article>
+          {% else %}
+            <p>No hay planes vigentes publicados. <button type="button" class="inline-btn" data-command="Asesor">Hablar con recepción</button></p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="frame section lower" id="consultorio" aria-labelledby="clinic-title">
+      <div class="contact-block">
+        <p class="eyebrow"><i></i> INFORMACIÓN PARA TU VISITA</p>
+        <h2 id="clinic-title">{{ 'Sede del proyecto DentiGO' if principal else 'El consultorio' }}</h2>
+        <dl>
+          <div><dt>Ubicación</dt><dd>{{ clinic.address or 'Consulta la ubicación con recepción.' }}</dd></div>
+          <div><dt>Horario</dt><dd>{{ clinic.opening_text or 'Consulta el horario con recepción.' }}</dd></div>
+          {% if clinic.contact %}<div><dt>Contacto</dt><dd>{{ clinic.contact }}</dd></div>{% endif %}
+        </dl>
+        <a class="btn outline" href="{{ url_for('paciente_info.sede') }}">{{ icon('pin',17) }} Ver ubicación y mapa</a>
+        <div class="visit-help">
+          <h3>Gestiona tu visita</h3>
+          {% if clinic.cancel_hours is not none and clinic.reschedule_hours == clinic.cancel_hours %}
+          <p>Puedes cancelar o reprogramar tu cita desde «Mis citas» hasta {{ clinic.cancel_hours }} {{ 'hora' if clinic.cancel_hours == 1 else 'horas' }} antes.</p>
+          {% else %}
+            {% if clinic.cancel_hours is not none %}<p>Para cancelar desde el portal, hazlo con {{ clinic.cancel_hours }} h de anticipación.</p>{% endif %}
+            {% if clinic.reschedule_hours is not none %}<p>Para reprogramar desde el portal, hazlo con {{ clinic.reschedule_hours }} h de anticipación.</p>{% endif %}
+          {% endif %}
+          <div class="visit-links">
+            <a href="{{ url_for('paciente.mis_citas') }}">{{ icon('calendar',15) }} Mis citas</a>
+            <a href="{{ url_for('pagos.mis_pagos') }}">{{ icon('wallet',15) }} Mis pagos y recibos</a>
+          </div>
+        </div>
+        <figure class="clinic-photo">
+          <img src="{{ url_for('static', filename='portal-assets/consultorio.webp') }}" loading="lazy" width="1200" height="640" alt="">
+          <figcaption>Imagen ilustrativa de un consultorio odontológico.</figcaption>
+        </figure>
+      </div>
+      <div class="faqs" id="preguntas">
+        <p class="eyebrow"><i></i> ANTES DE TU CITA</p>
+        <h2>Preguntas frecuentes</h2>
+        {% if faqs %}
+        <div class="faq-tools" hidden>
+          <label for="faq-search">Buscar una pregunta</label>
+          <input id="faq-search" type="search" autocomplete="off" placeholder="Ej. tarjeta, documentos o parqueadero">
+          <span id="faq-count" role="status" aria-live="polite"></span>
+        </div>
+        {% endif %}
+        {% for q in faqs %}
+          <details id="pregunta-{{ q.id }}" data-faq>
+              <summary>{{ q.question }} <span aria-hidden="true">+</span></summary>
+              <p>{{ q.answer }}</p>
+              {% set tema = temas_faq.get(q.question) %}
+              {% if tema in ('payments','reported_payment','receipt') %}<a class="faq-action" href="{{ url_for('pagos.mis_pagos') }}">Abrir mis pagos {{ icon('arrow',14) }}</a>
+              {% elif tema in ('parking','access_building','arrival') %}<a class="faq-action" href="{{ url_for('paciente_info.sede') }}">Ver la sede y el mapa {{ icon('pin',14) }}</a>
+              {% elif tema in ('professionals','saturday') and profesionales %}<a class="faq-action" href="#profesionales">Ver profesionales y horarios {{ icon('calendar',14) }}</a>
+              {% elif tema == 'calendar' %}<a class="faq-action" href="{{ url_for('paciente.mis_citas') }}">Abrir mis citas {{ icon('calendar',14) }}</a>{% endif %}
+          </details>
+        {% else %}
+          <p>¿Tienes una duda sobre tu visita? <button type="button" class="inline-btn" data-command="Asesor">Hablar con recepción</button></p>
+        {% endfor %}
+        {% if faqs %}
+          <button type="button" class="text-btn" id="faq-more" hidden>Ver más preguntas</button>
+          <button type="button" class="text-btn" id="faq-reset" hidden>Mostrar todas las preguntas</button>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="frame">
+      <span class="footer-name">Denti<b>GO</b></span>
+      <p>Portal de pacientes · {{ clinic.clinic_name }}</p>
+      <a href="{{ url_for('portal.privacy_notice') }}">Privacidad</a>
+      <a href="{{ url_for('auth.login') }}">Acceso del equipo</a>
+      <a href="#principal">Volver al inicio ↑</a>
+    </div>
+  </footer>
+
+  {% if profesionales %}
+  <dialog id="schedule-picker" aria-labelledby="schedule-title" data-today="{{ hoy }}" data-limit="{{ limite_fecha }}">
+    <div class="dialog-head">
+      <div>
+        <h2 id="schedule-title">Horarios disponibles</h2>
+        <p id="schedule-professional"></p>
+      </div>
+      <button type="button" class="close-btn" aria-label="Cerrar horarios" id="schedule-close">×</button>
+    </div>
+    <div class="schedule-fields">
+      <label class="directory-field"><span>Servicio</span><select id="schedule-service"></select></label>
+      <label class="directory-field"><span>Fecha de la cita</span><input type="date" min="{{ hoy }}" max="{{ limite_fecha }}" value="{{ hoy }}" required id="schedule-date"></label>
+    </div>
+    <nav class="schedule-days" aria-label="Cambiar de día">
+      <button type="button" data-day-step="-1">← Día anterior</button>
+      <button type="button" data-day-step="1">Día siguiente →</button>
+    </nav>
+    <p id="schedule-status" class="schedule-status" role="status"></p>
+    <div id="schedule-slots" class="schedule-slots" aria-label="Horas libres"></div>
+    <button type="button" class="text-btn" id="schedule-more" hidden>Ver todos los horarios</button>
+    <button type="button" class="text-btn" id="schedule-next-available" hidden>Consultar siguiente fecha disponible</button>
+    <button type="button" class="text-btn" id="schedule-retry" hidden>Volver a consultar</button>
+    <p class="schedule-hint" id="schedule-hint" hidden>Elige una hora para continuar la reserva en el chat.</p>
+  </dialog>
+  {% endif %}
+
+  <dialog id="access" aria-labelledby="access-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow"><i></i> ESPACIO PERSONAL</p><h2 id="access-title">Mi acceso</h2></div>
+      <button class="close-btn" type="button" aria-label="Cerrar ventana" id="close-access">×</button>
+    </div>
+    <div id="active-access" hidden>
+      <p><a class="btn outline" href="{{ url_for('cuenta.registro') }}">Crear cuenta con mis citas</a></p>
+      <h3>Guardar mi clave</h3>
+      <p>Tu clave permite recuperar tus citas y tu conversación en otro navegador. Guárdala en privado. Quien la tenga podrá acceder.</p>
+      <button type="button" class="btn outline" id="reveal-code">Ver mi clave de acceso</button>
+      <div id="key-box" hidden>
+        <label for="key">Clave privada</label>
+        <input id="key" readonly>
+        <button type="button" class="text-btn" id="copy-code">Copiar clave</button>
+      </div>
+      <details class="leave-details">
+        <summary>Desvincular este navegador</summary>
+        <p>Las citas se conservarán. Necesitarás tu clave para volver a acceder.</p>
+        <button type="button" class="btn outline" id="end-session">Desvincular ahora</button>
+      </details>
+    </div>
+    <form id="recover-form">
+      <p><a class="text-btn" href="{{ url_for('cuenta.ingresar') }}">Ingresar con mi cuenta de paciente</a></p>
+      <h3>Recuperar mi espacio</h3>
+      <p>Usa la clave privada que guardaste en este portal para volver a consultar tu conversación y tus citas.</p>
+      <label for="recover-code">Clave de acceso</label>
+      <input id="recover-code" type="password" maxlength="80" autocomplete="off" required>
+      <button type="submit" class="btn solid">Recuperar acceso {{ icon('arrow',16) }}</button>
+    </form>
+    <div id="access-note" class="notice" role="status"></div>
+  </dialog>
+</body>
+</html>

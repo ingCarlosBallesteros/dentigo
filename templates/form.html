@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from 'ui.html' import cards_nav, icon with context %}
+{% block title %}{{ kinds[kind][1] }}{% endblock %}
+{% block body %}
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>{{ 'Configuración del consultorio' if kind == 'settings' else ('Editar ' if key else 'Crear ') + kinds[kind][1]|lower }}</h1><p class="muted">{{ 'Registra sus datos y conecta Google Calendar para sincronizar las citas.' if kind == 'professional' else 'La información aprobada estará disponible para las nuevas consultas.' }}</p></div></div>
+{% if kind == 'settings' %}{{ cards_nav(kind) }}{% endif %}
+<form class="card form-card" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    {% for name, label, typ, required in fields %}
+      {% set v = vals[name] %}
+      <div class="{{ 'full' if typ in ['textarea', 'multi'] else '' }}">
+        {% if typ == 'checkbox' %}
+          <label class="check"><input type="checkbox" name="{{ name }}" value="1" {{ 'checked' if v }}>{{ label }}</label>
+        {% else %}
+          <label>{{ label }}{% if required %} <span class="req">*</span>{% endif %}
+            {% if typ == 'textarea' %}
+              <textarea name="{{ name }}" rows="3" maxlength="4000" {{ 'required' if required }}>{{ v }}</textarea>
+            {% elif typ == 'weekday' %}
+              <select name="{{ name }}" required>{% for wd in weekdays %}<option value="{{ loop.index0 }}" {{ 'selected' if v|string == loop.index0|string }}>{{ wd|capitalize }}</option>{% endfor %}</select>
+            {% elif typ == 'professional' %}
+              <select name="{{ name }}" required><option value="">Selecciona un profesional</option>{% for p in clinicians %}<option value="{{ p.id }}" {{ 'selected' if p.id|string == v|string }}>{{ p.name }}</option>{% endfor %}</select>
+            {% elif typ == 'multi' %}
+              <select name="{{ name }}" multiple size="{{ [services|length, 5]|min if services else 2 }}">{% for s in services %}<option value="{{ s.id }}" {{ 'selected' if s.id|string in v }}>{{ s.name }}</option>{% endfor %}</select>
+              <small>En Mac usa ⌘ para elegir varios servicios.</small>
+            {% else %}
+              <input name="{{ name }}" type="{{ 'number' if typ == 'decimal' else typ }}" value="{{ v }}" {% if typ in ['decimal', 'number'] %}min="{{ 1 if name == 'duration' else 0 }}" step="{{ '0.01' if typ == 'decimal' else 1 }}"{% endif %} {{ 'required' if required }} {% if name == 'google_email' %}maxlength="254" autocomplete="email"{% if google_connection and google_connection.status == 'connected' %} readonly{% endif %}{% endif %}>
+              {% if name == 'google_email' %}<small>{{ 'Para cambiar de cuenta, abre Google Calendar y desconecta la cuenta actual.' if google_connection and google_connection.status == 'connected' else 'Ingresa el correo personal de Google del odontólogo. Él autorizará su agenda al pulsar «Conectar Google».' }}</small>{% endif %}
+            {% endif %}
+          </label>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if kind == 'settings' %}<p class="hint">Si dejas vacía la anticipación de cancelación o reprogramación, el asistente deriva esa operación al personal. El valor 0 permite cambios hasta el inicio de la cita.</p>{% endif %}
+  <div class="form-actions"><button class="btn primary">Guardar cambios</button>{% if kind != 'settings' %}<a class="btn secondary" href="{{ url_for('panel.config_list', kind=kind) }}">Volver</a>{% endif %}</div>
+</form>
+{% if kind == 'professional' and key %}
+<section class="card doctor-connect-card">
+  <div><h2>{{ icon('calendar', 20) }} Google Calendar</h2><p class="muted">Revisa la conexión y la sincronización de las citas de este odontólogo.</p></div>
+  <a class="btn secondary" href="{{ url_for('google_calendar.detail', professional_id=key) }}">{{ 'Ver sincronización' if google_connection and google_connection.status == 'connected' else 'Conectar Google' }}</a>
+</section>
+<details class="card doctor-remove">
+  <summary>Eliminar profesional</summary>
+  <p>El profesional dejará de aparecer en el directorio y en los nuevos horarios. Su historial y sus citas seguirán disponibles en la agenda. Reasigna las próximas citas al profesional que las atenderá.</p>
+  <form method="post" action="{{ url_for('panel.professional_remove', key=key) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="check"><input type="checkbox" name="confirm" value="1" required>Confirmo que quiero eliminar a {{ vals.name }}.</label>
+    <button class="btn danger" type="submit">Eliminar profesional</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

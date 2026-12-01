@@ -1,0 +1,28 @@
+{% extends 'paciente_base.html' %}
+{% from 'ui.html' import icon with context %}
+{% from 'guia_paciente.html' import preguntas %}
+{% from 'ficha_principal.html' import ficha_principal with context %}
+{% block title %}Ubicación del consultorio{% endblock %}
+{% block extra_css %}{% if principal %}<link rel="stylesheet" href="{{ url_for('static', filename='perfil_principal.css') }}">{% endif %}{% endblock %}
+{% block content %}
+  <div class="pc-heading"><h1>Ubicación del consultorio</h1></div>
+  {% if principal %}{{ ficha_principal(principal) }}{% endif %}
+  <section class="pc-card pc-place">
+    <div class="pc-place-info">
+      <span class="pc-kicker">{{ 'Sede del proyecto DentiGO' if principal else 'Sede de atención' }}</span>
+      <h2>{{ clinic.clinic_name }}</h2>
+      <dl>
+        <div><dt>{{ 'Ciudad' if solo_ciudad else 'Dirección' }}</dt><dd>{{ direccion or 'Consulta la dirección con recepción.' }}</dd></div>
+        {% if clinic.opening_text %}<div><dt>Horario de atención</dt><dd>{{ clinic.opening_text }}</dd></div>{% endif %}
+        {% if clinic.contact %}<div><dt>Contacto</dt><dd>{{ clinic.contact }}</dd></div>{% endif %}
+      </dl>
+      {% if solo_ciudad %}<p class="pc-muted">Recepción puede indicarte la dirección exacta antes de salir para tu cita.</p>{% endif %}
+      <div class="pc-actions pc-location-actions">
+        {% if mapa %}<a class="pc-button" href="{{ mapa }}" target="_blank" rel="noopener noreferrer">{{ icon('pin',17) }} {{ 'Ver ciudad en el mapa' if solo_ciudad else 'Abrir en Google Maps' }}</a>{% endif %}
+        <a class="pc-secondary" href="{{ url_for('portal.home', accion='recepcion', _anchor='asistente') }}">Contactar a recepción</a>
+      </div>
+    </div>
+    <img src="{{ url_for('static',filename='portal-assets/consultorio.webp') }}" alt="Imagen ilustrativa de un consultorio odontológico" width="600" height="350">
+  </section>
+  {{ preguntas('Antes de tu visita a la sede DentiGO' if principal else 'Antes de tu visita', guia, ['preparation', 'access_building', 'parking', 'companion']) }}
+{% endblock %}

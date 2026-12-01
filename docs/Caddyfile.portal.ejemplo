@@ -1,0 +1,12 @@
+# Ejemplo OPCIONAL. El lanzador normal no configura un dominio ni publica el Mac.
+# Sustituir el dominio, configurar DNS, TLS, HTTPS_ONLY=1 y un catálogo real.
+# Los controles por IP deben considerar que el proxy comparte conexión local.
+pacientes.example.org {
+    redir / /pacientes/ 302
+    @publico path /pacientes /pacientes/* /static/portal.css /static/portal.js /static/portal-assets/* /static/symbols.svg
+    handle @publico {
+        reverse_proxy 127.0.0.1:8765
+    }
+    respond 404
+}
+# El acceso del equipo se mantiene en /login desde la red privada.

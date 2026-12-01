@@ -1,0 +1,30 @@
+# Credenciales y estado local
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+*.log
+*.sql
+*.sql.*
+*.sqlite*
+*.db
+*.enc
+*.pem
+*.key
+*credentials*.json
+*client_secret*.json
+# Distribuciones y dependencias locales
+vendor/
+node_modules/
+# Salidas de ejecución
+backups/
+uploads/
+instance/
+.coverage
+htmlcov/

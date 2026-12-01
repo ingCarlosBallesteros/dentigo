@@ -1,0 +1,72 @@
+.perfil-portada {
+  padding-block: clamp(28px, 5vw, 64px);
+}
+.perfil-principal {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  border: 1px solid #c7daca;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: #183e37;
+  scroll-margin-top: 20px;
+}
+.perfil-identidad,
+.perfil-consultorio {
+  padding: clamp(24px, 4vw, 48px);
+  min-width: 0;
+}
+.perfil-identidad {
+  background: #eaf3e8;
+  align-content: center;
+}
+.perfil-principal .perfil-rol {
+  margin: 0 0 15px;
+  font-size: .72rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #366855;
+}
+.perfil-principal .perfil-identidad h2 {
+  margin: 0;
+  font: normal clamp(2.1rem, 3.8vw, 3.5rem)/1.04 Georgia, serif;
+  letter-spacing: -.04em;
+  max-width: 17ch;
+}
+.perfil-principal .perfil-especialidad {
+  margin: 10px 0 0;
+  font-size: 1.05rem;
+  color: #316651;
+}
+.perfil-principal .perfil-citas {
+  margin: 18px 0;
+  max-width: 44ch;
+  line-height: 1.55;
+}
+.perfil-principal .perfil-llamar {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #155f52;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.perfil-llamar:hover { background: #104639; }
+.perfil-consultorio h3 { margin: 0 0 16px; font-size: 1.15rem; }
+.perfil-consultorio dl { margin: 0; }
+.perfil-consultorio dl > div { margin: 12px 0; }
+.perfil-consultorio dt { color: #4f695c; font-size: .8rem; font-weight: 650; }
+.perfil-consultorio dd { margin: 3px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.perfil-consultorio a { color: #175c4c; text-decoration: underline; text-underline-offset: .15em; }
+.perfil-consultorio svg { vertical-align: middle; }
+.perfil-consultorio .perfil-fuentes { padding-top: 12px; margin: 16px 0 0; border-top: 1px solid #d7e3d8; font-size: .78rem; }
+.clinic-sign a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.pc-main .perfil-principal { margin-bottom: 24px; }
+@media (max-width: 660px) {
+  .perfil-principal { grid-template-columns: 1fr; }
+  .perfil-identidad, .perfil-consultorio { padding: 24px; }
+}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Vincular cita al portal{% endblock %}
+{% block body %}
+<a class="ops-back" href="{{ url_for('ops.detail', code=cita.code) }}">‹ Volver a la ficha</a>
+<section class="card ops-body">
+  <h1>Vincular cita al portal</h1>
+  <p>{{ cita.patient.name }} · {{ cita.service.name }} · {{ cita.code }}</p>
+  {% if item and item.space_id %}<p class="notice success" role="status">Esta cita ya está vinculada a una cuenta de paciente.</p>
+  {% else %}
+    {% if codigo %}
+      <div class="notice success" role="status">Clave disponible durante 24 horas. Entrégala en privado al titular de la cita.</div>
+      <label>Clave de vinculación<input type="text" value="{{ codigo }}" readonly spellcheck="false" autocomplete="off"></label>
+      <p>El paciente debe ingresar al portal, abrir «Mis citas» y elegir «Vincular una cita». La clave sirve para esta visita y sus pagos.</p>
+    {% else %}
+      <p>Tras comprobar la identidad del paciente, genera una clave de un solo uso para que pueda gestionar esta cita y sus pagos desde su cuenta.</p>
+      {% if item and item.vence and item.vence > ahora %}<p>Ya hay una clave vigente. Generar otra invalida la anterior.</p>{% endif %}
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Generar clave de vinculación</button></form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

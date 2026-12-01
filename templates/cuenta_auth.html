@@ -1,0 +1,36 @@
+{% extends 'paciente_base.html' %}
+{% set titulos = {'registro':'Crear cuenta de paciente', 'ingresar':'Ingresar a mi cuenta', 'recuperar':'Recuperar mi cuenta'} %}
+{% block title %}{{ titulos[modo] }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='cuenta.css') }}">{% endblock %}
+{% block content %}
+<div class="pc-account-shell">
+<section class="pc-card pc-auth" aria-labelledby="form-title">
+  <header class="pc-heading">
+    <h1 id="form-title">{{ titulos[modo] }}</h1>
+    {% if modo == 'registro' %}<p>Guarda tus citas, consulta tus pagos y mantén al día tus datos de contacto.</p>
+    {% elif modo == 'ingresar' %}<p>Usa el correo y la contraseña de tu cuenta de paciente.</p>
+    {% else %}<p>Necesitas el correo de tu cuenta y la clave privada que generaste en tu perfil.</p>{% endif %}
+  </header>
+  {% if error %}<div class="pc-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="pc-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if modo == 'registro' %}<label class="pc-field">Nombre y apellido<input name="nombre" autocomplete="name" required minlength="2" maxlength="80" value="{{ request.form.get('nombre', '') }}"></label>{% endif %}
+    <label class="pc-field">Correo electrónico<input name="correo" type="email" autocomplete="{% if modo == 'registro' %}email{% else %}username{% endif %}" required maxlength="254" value="{{ request.form.get('correo', '') }}"></label>
+    {% if modo == 'registro' %}<label class="pc-field">Número de celular<input name="celular" type="tel" autocomplete="tel" required maxlength="50" placeholder="Ej. 300 123 4567" value="{{ request.form.get('celular', '') }}"></label>{% endif %}
+    {% if modo == 'recuperar' %}<label class="pc-field">Clave personal de recuperación<input name="clave" required type="password" autocomplete="off" maxlength="80" placeholder="DGR-…"></label>{% endif %}
+    {% if modo == 'ingresar' %}
+      <label class="pc-field">Contraseña<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    {% else %}
+      <label class="pc-field">{% if modo == 'registro' %}Contraseña{% else %}Nueva contraseña{% endif %}<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="200" aria-describedby="password-hint"><small id="password-hint">Usa al menos 12 caracteres.</small></label>
+      <label class="pc-field">Repite la contraseña<input name="confirmar" type="password" autocomplete="new-password" required minlength="12" maxlength="200"></label>
+    {% endif %}
+    <button class="pc-button" type="submit">{{ {'registro':'Crear mi cuenta', 'ingresar':'Ingresar', 'recuperar':'Guardar nueva contraseña'}[modo] }}</button>
+  </form>
+  {% if modo == 'ingresar' %}
+    <p><a href="{{ url_for('cuenta.recuperar') }}">Olvidé mi contraseña</a></p>
+    <p>¿Es tu primera visita? <a href="{{ url_for('cuenta.registro', seccion=request.args.get('seccion')) }}">Crear cuenta de paciente</a></p>
+  {% else %}<p><a href="{{ url_for('cuenta.ingresar', seccion=request.args.get('seccion')) }}">Volver al inicio de sesión</a></p>{% endif %}
+</section>
+<div class="pc-account-photo" aria-hidden="true"><img src="{{ url_for('static', filename='portal-assets/consultorio.webp') }}" alt=""></div>
+</div>
+{% endblock %}

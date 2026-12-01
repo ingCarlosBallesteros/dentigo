@@ -1,0 +1,22 @@
+{% from 'ui.html' import icon with context %}
+{% macro ficha_principal(perfil) %}
+<section class="perfil-principal" id="doctora-principal" aria-labelledby="nombre-principal">
+  <div class="perfil-identidad">
+    <p class="perfil-rol">Doctora principal del proyecto</p>
+    <h2 id="nombre-principal">{{ perfil.profesional.name }}</h2>
+    <p class="perfil-especialidad">{{ perfil.profesional.specialty }}</p>
+    <p class="perfil-citas">Para conocer sus tarifas o pedir una cita, llama o escribe directamente a su consultorio.</p>
+    <a class="perfil-llamar" href="tel:{{ perfil.telefono|replace(' ', '') }}">Llamar al consultorio {{ icon('arrow',16) }}</a>
+  </div>
+  <div class="perfil-consultorio">
+    <h3>Consultorio de la Dra. Porras</h3>
+    <dl>
+      <div><dt>Dirección</dt><dd>{{ perfil.direccion }}<br>
+        <a href="https://www.google.com/maps/search/?{{ {'api': '1', 'query': perfil.direccion}|urlencode }}" target="_blank" rel="noopener noreferrer">Ver en el mapa {{ icon('pin',14) }}</a></dd></div>
+      <div><dt>Teléfono</dt><dd><a href="tel:{{ perfil.telefono|replace(' ', '') }}">{{ perfil.telefono }}</a></dd></div>
+      <div><dt>Correo del consultorio</dt><dd><a href="mailto:{{ perfil.correo }}">{{ perfil.correo }}</a></dd></div>
+    </dl>
+    <p class="perfil-fuentes">Fuentes públicas · <a href="{{ perfil.fuente_centro }}" target="_blank" rel="noopener noreferrer">Directorio del centro</a> · <a href="{{ perfil.fuente_directorio }}" target="_blank" rel="noopener noreferrer">Doctoralia</a></p>
+  </div>
+</section>
+{% endmacro %}

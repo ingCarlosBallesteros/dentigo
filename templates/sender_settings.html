@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Verificación de citas{% endblock %}
+{% block body %}
+<div class="page-heading"><div><p class="eyebrow">CONFIGURACIÓN</p><h1>Verificación de citas</h1><p class="muted">Un único código enviado al correo del paciente confirma la cita. El celular se conserva como dato de contacto.</p></div></div>
+<div class="tabs"><a href="{{url_for('panel.config_list',kind='settings')}}">Consultorio</a><a href="{{url_for('panel.config_list',kind='professional')}}">Profesionales</a><a class="chosen" href="{{url_for('senders.settings')}}">Verificación de citas</a></div>
+{% if error %}<p class="ops-warning" role="alert">{{error}}</p>{% endif %}
+<div class="sender-grid"><section class="card sender-card"><h2>Correo electrónico · Gmail</h2><p>{{'Credencial guardada' if smtp_secret else 'Pendiente de conectar Gmail'}}. Esta cuenta envía los códigos de verificación y, cuando la cita queda agendada, un correo con la fecha, hora, profesional, ubicación y un archivo para añadirla al calendario.</p>
+<form method="post" class="sender-form"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="channel" value="email">
+<label for="sender-email">Correo remitente</label><input id="sender-email" type="email" name="email" value="{{values.BOOKING_SMTP_FROM}}" required autocomplete="off">
+<label for="sender-password">Contraseña de aplicación de Google</label><input id="sender-password" type="password" name="app_password" autocomplete="new-password" maxlength="32"{% if not smtp_secret %} required{% endif %} aria-describedby="gmail-help">
+<p id="gmail-help" class="hint">Crea una contraseña de aplicación llamada DentiGO en tu cuenta de Google y pégala aquí. {{'Deja el campo vacío para conservar la credencial actual.' if smtp_secret else 'No uses la contraseña habitual de Gmail.'}}</p>
+<p><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Abrir contraseñas de aplicación de Google ↗</a></p>
+<div class="form-actions"><button class="btn primary">Guardar conexión de correo</button></div></form></section>
+
+</div>
+{% endblock %}

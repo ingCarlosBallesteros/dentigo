@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from 'ui.html' import icon, empty with context %}
+{% block title %}Google Calendar · {{ professional.name }}{% endblock %}
+{% block body %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">AGENDA DEL ODONTÓLOGO</p>
+    <h1>{{ professional.name }}</h1>
+    <p class="muted">{{ professional.specialty }}</p>
+  </div>
+  <a class="btn secondary" href="{{ url_for('panel.config_list', kind='professional') }}">Volver a odontólogos</a>
+</div>
+<section class="card form-card">
+  <header class="card-head">
+    <div><h2>Google Calendar</h2><p class="muted">{{ connection.email if connection and connection.email else 'Asocia el correo de Google al editar el odontólogo.' }}</p></div>
+    <span class="badge {{ 'confirmed' if connection and connection.status=='connected' else 'pending' }}">{{ connection_label }}</span>
+  </header>
+  <p>DentiGO crea un calendario para este odontólogo en su cuenta de Google. Las citas agendadas, los cambios de horario y las cancelaciones se actualizan automáticamente.</p>
+  <p class="hint">El odontólogo autoriza su cuenta en la pantalla de Google. Para mover o cancelar una cita, utiliza la agenda de DentiGO.</p>
+  <p class="hint"><a class="text-link" href="{{ url_for('portal.privacy_notice') }}">Cómo utiliza DentiGO los datos de Google</a></p>
+  {% if not professional.active %}<p class="notice warning">Activa al odontólogo para conectar Google o sincronizar sus citas.</p>{% endif %}
+  {% if connection and connection.last_error %}<div class="notice warning" role="status">{{ sync_error_message(connection.last_error) }}</div>{% endif %}
+  {% if not ready %}
+  <div class="notice warning" role="status">
+    <strong>Configuración de Google pendiente</strong>
+    <p>Para habilitar la conexión, el administrador debe configurar el cliente OAuth de Google Cloud y activar Google Calendar API para DentiGO.</p>
+  </div>
+  {% endif %}
+  <div class="form-actions">
+    {% if professional.active and connection and connection.email and ready %}
+    <form method="post" action="{{ url_for('google_calendar.connect', professional_id=professional.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn primary">{{ icon('calendar',17) }} {{ 'Volver a conectar Google' if connection.status in ('connected','reconnect_required','disconnected') else 'Conectar Google' }}</button>
+    </form>
+    {% endif %}
+    {% if professional.active and connection and connection.status == 'connected' %}
+    <form method="post" action="{{ url_for('google_calendar.retry', professional_id=professional.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn secondary">Sincronizar citas</button>
+    </form>
+    {% endif %}
+    <a class="text-link" href="{{ url_for('panel.config_edit', kind='professional', key=professional.id) }}">Editar odontólogo</a>
+  </div>
+  {% if connection and connection.status in ('connected','reconnect_required') %}
+  <details class="plan-terms">
+    <summary>Desconectar la cuenta de Google</summary>
+    <p>Al desconectar se detienen las actualizaciones automáticas. Los eventos publicados se pueden gestionar o eliminar desde Google Calendar.</p>
+    <form method="post" action="{{ url_for('google_calendar.disconnect', professional_id=professional.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn secondary">Desconectar Google</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+<section class="card">
+  <header class="card-head"><div><h2>Sincronización de citas</h2><p class="muted">Últimas 30 citas de este odontólogo.</p></div><a class="btn secondary" href="{{ url_for('google_calendar.detail', professional_id=professional.id) }}">Actualizar</a></header>
+  {% if events %}
+  <div class="scroll-table"><table><thead><tr><th>Cita</th><th>Servicio</th><th>Estado</th><th>Última sincronización</th></tr></thead><tbody>
+    {% for row in events %}
+    <tr>
+      <td><a class="text-link" href="{{ url_for('ops.detail', code=row.code) }}">{{ row.code }}</a></td>
+      <td>{{ row.service }}</td>
+      <td><span class="badge {{ 'pending' if row.event.pending else 'confirmed' }}">{{ 'Reintento pendiente' if row.event.pending and row.event.last_error else 'Pendiente' if row.event.pending else 'Sincronizada' if row.event.remote_present else 'Retirada del calendario' }}</span>{% if row.event.last_error %}<small>{{ sync_error_message(row.event.last_error) }}</small>{% endif %}</td>
+      <td>{{ row.event.synced_at|localstamp }}</td>
+    </tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}
+  {{ empty('Aún no hay citas sincronizadas', 'Al conectar Google, las próximas citas se enviarán al calendario del odontólogo.', 'calendar') }}
+  {% endif %}
+</section>
+{% endblock %}

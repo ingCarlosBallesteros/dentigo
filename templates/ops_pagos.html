@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'pagos_partes.html' import formulario_pago, movimientos with context %}
+{% block title %}Gestión de pagos{% endblock %}
+{% block body %}
+<a class="ops-back" href="{{url_for('ops.detail',code=a.code)}}">‹ Ficha de la cita</a>
+<div class="page-head"><div><p class="eyebrow">{{a.code}} · {{a.local_start|opdate}}</p><h1>Pagos de la cita</h1><p>{{a.patient.name}} · {{a.service.name}}</p></div><a class="btn secondary" href="{{url_for('pagos.pendientes')}}">Reportes por revisar</a></div>
+{% if cargo %}
+<div class="ops-columns"><section class="card ops-body payment-invoice">
+  <h2>Cuenta de cobro</h2>
+  <dl class="ops-facts"><dt>Valor registrado</dt><dd>{{cargo.monto|cop_paciente}}</dd><dt>Pagos confirmados</dt><dd>{{cargo.confirmado|cop_paciente}}</dd><dt>En revisión</dt><dd>{{cargo.en_revision|cop_paciente}}</dd><dt>Saldo</dt><dd>{{cargo.saldo|cop_paciente}}</dd></dl>
+  {% if not cargo.confirmado and not cargo.en_revision and a.status!='cancelled' %}
+  <details class="payment-report"><summary>Corregir el valor del cobro</summary>
+  <form method="post" class="payment-form" action="{{url_for('pagos.emitir',code=a.code)}}">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="anterior" value="{{cargo.monto}}">
+    <label>Nuevo valor total (COP)<input type="number" name="monto" min="0.01" max="9999999999.99" step="0.01" required></label>
+    <div><button class="btn secondary">Guardar corrección</button></div>
+  </form></details>{% endif %}
+  {% if a.status=='cancelled' %}<p class="hint">La cita fue cancelada. Se conservan los movimientos previos para su conciliación.</p>{% endif %}
+  <h2>Movimientos</h2>{{movimientos(cargo,metodos,estados,personal=true)}}
+</section>
+{% if cargo.disponible>0 %}<section class="card ops-body"><h2>Registrar pago en caja</h2><p class="hint">Usa esta opción para un pago recibido que el paciente no haya reportado. Disponible para registrar: {{cargo.disponible|cop_paciente}}.</p>
+{{formulario_pago(cargo,url_for('pagos.registrar_caja',code=a.code),operacion,metodos,caja=true)}}
+</section>{% endif %}</div>
+{% elif a.status=='cancelled' %}
+<section class="card ops-body"><h2>Sin cobros registrados</h2><p>La cita está cancelada.</p></section>
+{% else %}
+<section class="card ops-body"><h2>Registrar cuenta de cobro</h2><p class="hint">Indica el importe acordado con el paciente. Registrar el cargo lo hará visible en su cuenta.</p>
+<form class="ops-book" method="post" action="{{url_for('pagos.emitir',code=a.code)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+<label for="charge-amount">Valor total (COP)</label><input type="number" id="charge-amount" name="monto" min="0.01" max="9999999999.99" step="0.01" required>
+<div><button class="btn primary">Registrar cobro</button></div></form></section>
+{% endif %}
+{% endblock %}

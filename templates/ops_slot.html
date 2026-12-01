@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from 'ui.html' import empty with context %}{% block title %}{{'Reprogramar' if a else 'Registrar cita'}}{% endblock %}{% block body %}
+<a class="ops-back" href="{{url_for('ops.detail',code=a.code) if a else url_for('panel.agenda')}}">‹ {{'Volver a la cita' if a else 'Volver a la agenda'}}</a>
+<div class="page-heading"><div><p class="eyebrow">RECEPCIÓN · PASO 1 DE 2</p><h1>{{'Reprogramar visita' if a else 'Nueva cita presencial'}}</h1><p class="muted">{{a.patient.name+' · '+a.service.name if a else 'Registra una reserva solicitada directamente al equipo del consultorio.'}}</p></div></div>
+{% if field_error %}<p class="ops-warning" role="alert">{{field_error}}</p>{% endif %}
+<section class="card ops-body"><h2>Consultar disponibilidad</h2><form method="get" class="ops-fields">
+{% if not a %}<label>Servicio<select name="servicio" required><option value="">Selecciona un servicio</option>{% for s in services %}<option value="{{s.id}}" {{'selected' if s.id==sid}}>{{s.name}} · {{s.duration}} min</option>{% endfor %}</select></label>{% endif %}
+<label>Fecha<input type="date" name="fecha" value="{{day}}" required min="{{today}}" max="{{latest}}"></label><label>Profesional<select name="profesional"><option value="">Cualquier profesional disponible</option>{% for p in pros %}<option value="{{p.id}}" {{'selected' if p.id==pid}}>{{p.name}}</option>{% endfor %}</select></label><button class="btn secondary">Ver horarios</button></form></section>
+{% if sid %}<section class="card ops-body ops-group"><p class="eyebrow">FRANJAS LIBRES · {{zone}}</p><h2>{{svc.name}}</h2>
+{% if slots %}<form method="post" class="ops-book"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="service" value="{{sid}}">
+<fieldset class="ops-slotlist"><legend>Selecciona una hora de inicio</legend>{% for s in slots %}{% set slot_value=s.professional_id ~ '|' ~ s.start %}<label class="ops-slot"><input type="radio" name="slot" required value="{{slot_value}}" {{'checked' if request.form.get('slot') == slot_value}}><span><strong>{{s.start[-5:]}} – {{s.end[-5:]}}</strong><small>{{s.professional_name}}</small></span></label>{% endfor %}</fieldset>
+{% if not a %}
+<div class="ops-patient-fields">
+    <label>Nombre del paciente<input name="name" required minlength="2" maxlength="100" placeholder="Nombre y apellido" autocomplete="off" value="{{request.form.get('name', '')}}"></label>
+    <label>Correo electrónico<input type="email" name="email" required maxlength="254" placeholder="nombre@correo.com" autocomplete="off" value="{{request.form.get('email', '')}}"></label>
+    <label>Número de celular<input type="tel" name="phone" required maxlength="50" placeholder="Ej. 300 123 4567" autocomplete="off" value="{{request.form.get('phone', '')}}"></label>
+</div>
+{% endif %}
+<button class="btn primary">Revisar {{'nuevo horario' if a else 'reserva'}} ›</button></form>{% else %}{{empty('Sin horarios disponibles','Prueba con otra fecha o profesional.')}}{% endif %}</section>{% endif %}{% endblock %}

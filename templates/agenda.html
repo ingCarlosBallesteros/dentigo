@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from 'ui.html' import icon,empty with context %}{% from 'ops_ui.html' import viewbar,filters,row with context %}{% block title %}Agenda diaria{% endblock %}{% block body %}
+<div class="page-heading ops-heading"><div><p class="eyebrow">RECEPCIÓN · AGENDA</p><h1>Agenda de citas</h1><p class="muted">Organiza las reservas y consulta la ficha de cada visita.</p></div>{{viewbar(false,day,pid,state)}}</div>
+{{filters(false,day,pid,state,clinicians)}}
+<section class="card ops-card"><header class="card-head"><div><p class="eyebrow">VISTA DIARIA · {{rows|length}} {{'CITA' if rows|length==1 else 'CITAS'}}</p><h2>{{day_label}}</h2></div><div class="inline"><a class="square" aria-label="Día anterior" href="{{url_for('panel.agenda',fecha=prev,profesional=pid or '',estado=state)}}">‹</a><a class="square" aria-label="Día siguiente" href="{{url_for('panel.agenda',fecha=nxt,profesional=pid or '',estado=state)}}">›</a></div></header>
+{% if rows %}<div class="ops-rows">{% for a in rows %}{{row(a)}}{% endfor %}</div>{% else %}{{empty('No hay citas para este filtro','Consulta otro día, profesional o estado.')}}{% endif %}</section>{% endblock %}

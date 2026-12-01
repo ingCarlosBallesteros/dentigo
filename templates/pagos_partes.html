@@ -1,0 +1,45 @@
+{% macro formulario_pago(cargo, destino, operacion, metodos, caja=false) %}
+<form class="pc-form payment-form" method="post" action="{{destino}}">
+  <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+  <input type="hidden" name="operacion" value="{{operacion()}}">
+  <div class="payment-inputs">
+    <label class="pc-field">Valor del pago (COP)
+      <input name="monto" type="number" min="0.01" step="0.01" max="{{cargo.disponible}}" placeholder="0" required>
+    </label>
+    <label class="pc-field">Medio de pago
+      <select name="metodo" required><option value="">Seleccionar</option>{% for key, label in metodos.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label class="pc-field">Referencia del comprobante
+    <input name="referencia" type="text" maxlength="80" autocomplete="off" aria-describedby="pay-help-{{cargo.cita_id}}">
+  </label>
+  <small id="pay-help-{{cargo.cita_id}}">En efectivo es opcional. Usa solo la referencia de la transacción. Evita incluir números de tarjeta o de cuenta.</small>
+  <div><button class="{{'btn primary' if caja else 'pc-button'}}" type="submit">{{'Registrar pago recibido' if caja else 'Enviar reporte'}}</button></div>
+</form>
+{% endmacro %}
+
+{% macro movimientos(cargo, metodos, estados, personal=false) %}
+{% if cargo.movimientos %}
+<div class="payment-movements">
+  {% for m in cargo.movimientos %}
+    <article class="payment-movement">
+      <div class="payment-row">
+        <div><strong>{{m.monto|cop_paciente}}</strong><div class="payment-minor">{{metodos[m.metodo]}} · {{m.creado|localstamp}}</div></div>
+        <span class="payment-status {{m.estado}}">{{estados[m.estado]}}</span>
+      </div>
+      {% if m.referencia %}<p class="payment-minor">Referencia · {{m.referencia}}</p>{% endif %}
+      {% if m.estado=='confirmed' %}<a class="payment-link" href="{{url_for('pagos.recibo_recepcion' if personal else 'pagos.recibo',codigo=m.codigo)}}">Ver recibo <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if personal and m.estado=='pending' %}
+      <form class="ops-actions" method="post" action="{{url_for('pagos.revisar',code=cargo.cita.code,mid=m.id)}}">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        {% if cargo.cita.status!='cancelled' %}<button class="btn primary small" name="decision" value="confirmar">Confirmar pago recibido</button>{% endif %}
+        <button class="btn secondary small" name="decision" value="rechazar">Rechazar reporte</button>
+      </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="payment-minor">Aún no se han registrado movimientos.</p>
+{% endif %}
+{% endmacro %}

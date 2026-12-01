@@ -1,0 +1,10 @@
+# Reemplaza el dominio por uno tuyo con HTTPS y DNS habilitados.
+dentigo.example.org {
+    @meta path /webhooks/whatsapp
+    handle @meta {
+        reverse_proxy 127.0.0.1:8765
+    }
+    respond 404
+}
+# El panel puede servirse con un segundo dominio HTTPS, restringido a la VPN
+# o red de personal. No publiques el simulador para el público general.

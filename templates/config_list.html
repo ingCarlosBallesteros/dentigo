@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% from 'ui.html' import empty, cards_nav, icon with context %}
+{% block title %}{{ kinds[kind][0] }}{% endblock %}
+{% block body %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">{{ 'CONFIGURACIÓN' if active == 'operacion' else 'CONTENIDO DEL ASISTENTE' }}</p>
+    <h1>{{ 'Odontólogos y Google Calendar' if kind == 'professional' else 'Operación del consultorio' if active == 'operacion' else 'Catálogo del consultorio' }}</h1>
+    <p class="muted">{% if kind == 'professional' %}Crea cada odontólogo, conecta su cuenta de Google y configura sus horarios de atención.{% elif active == 'operacion' %}Profesionales, disponibilidad y reglas de la agenda.{% else %}Gestiona la información administrativa que pueden consultar los pacientes.{% endif %}</p>
+  </div>
+</div>
+{{ cards_nav(kind) }}
+<section class="card">
+  <header class="card-head">
+    <div>
+      <p class="eyebrow">{{ rows|length }} REGISTRO{{ 'S' if rows|length != 1 }}</p>
+      <h2>{{ kinds[kind][0] }}</h2>
+      {% if selected_professional %}<p class="muted">{{ selected_professional.name }} · <a href="{{ url_for('panel.config_list', kind=kind) }}">Ver todos</a></p>{% endif %}
+    </div>
+    {% if g.user.role == 'admin' %}
+      <a href="{{ url_for('panel.config_edit', kind=kind, profesional=selected_professional.id) if selected_professional else url_for('panel.config_edit', kind=kind) }}" class="btn primary">+ Crear {{ 'odontólogo' if kind == 'professional' else kinds[kind][1]|lower }}</a>
+    {% endif %}
+  </header>
+  {% if rows and kind == 'professional' %}
+    <div class="doctor-admin-grid">
+      {% for r in rows %}
+        {% set connection = google_connections.get(r.id) %}
+        <article class="doctor-admin-card">
+          <div class="doctor-admin-heading">
+            <div><h3>{{ r.name }}</h3><p class="muted">{{ r.specialty }}</p></div>
+            <span class="badge {{ 'confirmed' if r.active else 'cancelled' }}">{{ 'Activo' if r.active else 'Inactivo' }}</span>
+          </div>
+          <p class="doctor-admin-services">{{ r.services|map(attribute='name')|join(' · ') or 'Añade los servicios que atenderá.' }}</p>
+          <div class="doctor-calendar-status">
+            <span>{{ icon('calendar', 18) }} Google Calendar</span>
+            <b>{{ calendar_labels[r.id] }}</b>
+            {% if connection and connection.email %}<p>{{ connection.email }}</p>{% else %}<p>Asocia la cuenta de Google del odontólogo.</p>{% endif %}
+            {% if connection and connection.last_error %}<p class="doctor-calendar-error">{{ calendar_errors[r.id] }}</p>{% endif %}
+          </div>
+          <div class="doctor-admin-actions">
+            <a class="btn secondary small" href="{{ url_for('google_calendar.detail', professional_id=r.id) }}">{{ 'Ver sincronización' if connection and connection.status == 'connected' else 'Conectar Google' }}</a>
+            <a class="text-link" href="{{ url_for('panel.config_list', kind='schedule', profesional=r.id) }}">Horarios</a>
+            <a class="text-link" href="{{ url_for('panel.config_edit', kind=kind, key=r.id) }}">Editar</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% elif rows %}
+    <div class="scroll-table">
+      <table>
+        <thead><tr><th>{{ kinds[kind][1] }}</th><th>Detalle</th><th>Estado</th>{% if g.user.role == 'admin' %}<th><span class="sr-only">Acciones</span></th>{% endif %}</tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td class="wide">
+              <b>{% if kind == 'faq' %}{{ r.question }}{% elif kind in ['schedule', 'block'] %}{{ doctor_names.get(r.professional_id, 'Profesional') }}{% else %}{{ r.name }}{% endif %}</b>
+              <small>{% if kind == 'service' %}{{ r.description }}{% elif kind == 'plan' %}{{ r.benefits or 'Sin prestaciones publicadas' }}{% elif kind == 'schedule' %}{{ weekdays[r.weekday]|capitalize }}{% elif kind == 'block' %}{{ r.reason }}{% endif %}</small>
+            </td>
+            <td class="detail">
+              {% if kind == 'service' %}{{ r.duration }} min<small>{{ r.price|cop if r.publish_price else 'Precio no publicado' }}</small>
+              {% elif kind == 'faq' %}{{ r.answer }}
+              {% elif kind == 'plan' %}{{ r.valid_from or 'Sin inicio' }} / {{ r.valid_to or 'Sin fin' }}<small>{{ r.price|cop if r.publish_price else 'Precio no publicado' }}</small>
+              {% elif kind == 'schedule' %}{{ r.start_time.strftime('%H:%M') }} – {{ r.end_time.strftime('%H:%M') }}
+              {% elif kind == 'block' %}{{ r.start_at|localstamp }}<small>Hasta {{ r.end_at|localstamp }}</small>{% endif %}
+            </td>
+            <td><span class="badge {{ 'confirmed' if r.active else 'cancelled' }}">{{ 'Activo' if r.active else 'Inactivo' }}</span></td>
+            {% if g.user.role == 'admin' %}<td><a class="text-link" href="{{ url_for('panel.config_edit', kind=kind, key=r.id) }}">Editar</a></td>{% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif kind == 'professional' %}
+    {{ empty('Crea tu primer odontólogo', 'Registra su nombre, especialidad, correo de Google y los servicios que atenderá.', 'contacts') }}
+  {% else %}
+    {{ empty('Sin registros', 'No hay elementos configurados en esta sección.', 'book') }}
+  {% endif %}
+</section>
+{% endblock %}

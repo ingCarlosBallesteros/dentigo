@@ -1,0 +1,42 @@
+{% from 'ui.html' import icon with context %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#124e46">
+  <title>{% block title %}Mi cuenta{% endblock %} · DentiGO</title>
+  <link rel="icon" href="{{ url_for('static', filename='portal-assets/icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='paciente.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#contenido" class="pc-skip">Saltar al contenido</a>
+  <header class="pc-header">
+    <div class="pc-frame pc-headrow">
+      <a class="pc-brand" aria-label="DentiGO, portal de pacientes" href="{{ url_for('portal.home') }}"><span>{{ icon('tooth',25) }}</span>Denti<b>GO</b></a>
+      <span class="pc-site">Portal del paciente</span>
+      {% if cuenta %}
+        <div class="pc-session">
+          <a href="{{ url_for('cuenta.perfil') }}">{{ icon('contacts',17) }} <span>{{ cuenta.nombre.split()[0] }}</span></a>
+          <form method="post" action="{{ url_for('cuenta.salir') }}"><input name="csrf_token" type="hidden" value="{{ csrf_token() }}"><button aria-label="Cerrar sesión">{{ icon('logout',17) }} <span>Salir</span></button></form>
+        </div>
+      {% else %}
+        <a class="pc-public-link" href="{{ url_for('portal.home') }}">Volver al consultorio {{ icon('arrow',16) }}</a>
+      {% endif %}
+    </div>
+    {% if cuenta %}
+      <nav aria-label="Mi cuenta" class="pc-nav"><div class="pc-frame pc-navrow">
+        {% for ep, caption, ico in [('paciente.inicio','Resumen','grid'),('paciente.mis_citas','Mis citas','calendar'),('pagos.mis_pagos','Mis pagos','wallet'),('paciente_info.sede','Ubicación','pin'),('cuenta.perfil','Mi perfil','contacts')] %}
+          {% set chosen=request.endpoint==ep or (ep=='pagos.mis_pagos' and request.blueprint=='pagos') %}
+          <a href="{{ url_for(ep) }}" {% if chosen %}aria-current="page"{% endif %}>{{ icon(ico,16) }} {{caption}}</a>
+        {% endfor %}
+      </div></nav>
+    {% endif %}
+  </header>
+  <main class="pc-frame pc-main" id="contenido">
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div role="status" class="{{ 'pc-error' if category in ('error','danger') else 'pc-success' }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="pc-foot"><div class="pc-frame"><strong>DentiGO</strong><a href="{{ url_for('portal.privacy_notice') }}">Privacidad</a><a href="{{ url_for('portal.home', accion='recepcion', _anchor='asistente') }}">Contactar a recepción {{ icon('chat',15) }}</a></div></footer>
+</body>
+</html>

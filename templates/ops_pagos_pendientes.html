@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Reportes de pago{% endblock %}
+{% block body %}
+<a class="ops-back" href="{{url_for('panel.agenda')}}">‹ Agenda</a>
+<div class="page-head"><div><h1>Reportes de pago</h1><p>Pagos informados por pacientes que requieren verificación en recepción.</p></div></div>
+<section class="card ops-body">
+{% for m in pagina.items %}
+  <div class="ops-action"><h2>{{m.monto|cop_paciente}}</h2><p>{{metodos[m.metodo]}} · {{m.cargo.cita.service.name}} · {{m.cargo.cita.code}} · {{m.creado|localstamp}}</p>
+  <a class="btn secondary small" href="{{url_for('pagos.gestion',code=m.cargo.cita.code)}}">Revisar pago</a></div>
+{% else %}<h2>Al día</h2><p>No hay pagos pendientes de verificación.</p>{% endfor %}
+</section>
+{% if pagina.pages>1 %}<nav class="ops-actions" aria-label="Más reportes">{% if pagina.has_prev %}<a class="btn secondary" href="?page={{pagina.prev_num}}">Anteriores</a>{% endif %}<span>{{pagina.page}} / {{pagina.pages}}</span>{% if pagina.has_next %}<a class="btn secondary" href="?page={{pagina.next_num}}">Siguientes</a>{% endif %}</nav>{% endif %}
+{% endblock %}

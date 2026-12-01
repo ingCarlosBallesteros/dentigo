@@ -1,0 +1,45 @@
+{% extends 'paciente_base.html' %}
+{% from 'pagos_partes.html' import formulario_pago, movimientos with context %}
+{% from 'guia_paciente.html' import preguntas %}
+{% block title %}Mis pagos{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{url_for('static',filename='paciente_pagos.css')}}">{% endblock %}
+{% block content %}
+<header class="pc-heading"><h1>Mis pagos</h1><p class="pc-muted">Consulta lo que el consultorio ha registrado por tus citas y reporta los pagos que ya realizaste.</p></header>
+<section class="payment-totals" aria-label="Resumen de pagos">
+  <div class="pc-card"><span>Saldo por pagar</span><strong>{{por_pagar|cop_paciente}}</strong></div>
+  <div class="pc-card"><span>Reportado en revisión</span><strong>{{en_revision|cop_paciente}}</strong></div>
+  <div class="pc-card"><span>Pagos confirmados</span><strong>{{pagado|cop_paciente}}</strong></div>
+</section>
+{% if cargos %}
+  <h2 class="payment-subheading">Cobros por cita</h2>
+  {% for c in cargos %}
+  <section class="pc-card payment-invoice">
+    <div class="payment-row">
+      <div><p class="pc-kicker">{{c.cita.local_start.strftime('%d/%m/%Y')}} · {{c.cita.code}}</p><h2>{{c.cita.service.name}}</h2></div>
+      {% if c.cita.status=='cancelled' %}
+        <span class="payment-status rejected">Cita cancelada</span>
+      {% elif c.saldo==0 %}
+        <span class="payment-status confirmed">Pagado</span>
+      {% elif c.en_revision %}
+        <span class="payment-status pending">Pago en revisión</span>
+      {% else %}
+        <span class="payment-status">Saldo pendiente</span>
+      {% endif %}
+    </div>
+    <dl class="payment-values"><div><dt>Valor registrado</dt><dd>{{c.monto|cop_paciente}}</dd></div><div><dt>Pagado</dt><dd>{{c.confirmado|cop_paciente}}</dd></div><div><dt>Saldo</dt><dd>{{c.saldo|cop_paciente}}</dd></div></dl>
+    {% if c.cita.status=='cancelled' %}<p class="pc-muted">La cita fue cancelada. Puedes consultar con recepción cualquier abono anterior.</p>{% endif %}
+    <h3>Movimientos</h3>{{movimientos(c,metodos,estados)}}
+    {% if c.disponible>0 %}
+    <details class="payment-report">
+      <summary>Reportar un pago</summary>
+      <p class="payment-minor">Reporta hasta {{c.disponible|cop_paciente}}. Recepción verificará el pago antes de descontarlo de tu saldo.</p>
+      {{formulario_pago(c,url_for('pagos.reportar',code=c.cita.code),operacion,metodos)}}
+    </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% else %}
+  <section class="pc-card payment-empty"><h2>Todavía no tienes cobros</h2><p class="pc-muted">Cuando recepción registre un valor para una de tus citas, aquí podrás consultar el saldo, reportar un pago y ver tus recibos.</p></section>
+{% endif %}
+{{ preguntas('Cómo pagar y consultar tus recibos', guia, ['payments','reported_payment','receipt','invoice']) }}
+{% endblock %}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d39"><title>Recibo {{mov.codigo}} · DentiGO</title>
+<link rel="stylesheet" href="{{url_for('static',filename='paciente_pagos.css')}}">
+<script defer src="{{url_for('static',filename='paciente_recibo.js')}}"></script></head>
+<body class="receipt-page"><main class="receipt-sheet">
+  <header class="receipt-top"><a href="{{url_for('pagos.gestion',code=a.code) if personal else url_for('pagos.mis_pagos')}}">‹ Volver a pagos</a><button id="print-receipt" type="button">Imprimir o guardar PDF</button></header>
+  <section class="receipt-paper"><p class="receipt-brand">{{consultorio.clinic_name}}</p>
+    <h1>Recibo de pago</h1><p>{{mov.codigo}}</p>
+    <div class="receipt-amount"><span>Importe recibido</span><strong>{{mov.monto|cop_paciente}}</strong></div>
+    <dl class="receipt-details">
+      <dt>Paciente</dt><dd>{{a.patient.name}}</dd>
+      <dt>Servicio</dt><dd>{{a.service.name}}</dd>
+      <dt>Cita</dt><dd>{{a.code}} · {{a.local_start|opdate}}</dd>
+      <dt>Medio de pago</dt><dd>{{metodos[mov.metodo]}}</dd>
+      {% if mov.referencia %}<dt>Referencia</dt><dd>{{mov.referencia}}</dd>{% endif %}
+      <dt>Confirmado por recepción</dt><dd>{{mov.revisado|localstamp}}</dd>
+    </dl>
+    <footer>Comprobante interno del consultorio.</footer>
+  </section>
+</main></body></html>

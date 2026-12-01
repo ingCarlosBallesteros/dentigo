@@ -1,0 +1,13 @@
+{% extends 'paciente_base.html' %}
+{% block title %}Vincular una cita{% endblock %}
+{% block content %}
+<section class="pc-card">
+  <header class="pc-heading"><h1>Vincular una cita</h1><p>Si reservaste en recepción o por WhatsApp, pide al consultorio la clave de esa visita. Tendrás acceso a la cita y a sus pagos en tu cuenta.</p></header>
+  {% if error %}<div class="pc-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="pc-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="pc-field">Clave de vinculación<input name="clave" type="text" required maxlength="80" placeholder="DGV-…" autocomplete="off" spellcheck="false"><small>Caduca a las 24 horas y solo puede usarse una vez.</small></label>
+    <div class="pc-actions"><button class="pc-button">Vincular a mi cuenta</button><a class="pc-secondary" href="{{ url_for('paciente.mis_citas') }}">Volver a mis citas</a></div>
+  </form>
+</section>
+{% endblock %}

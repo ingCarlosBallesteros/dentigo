@@ -1,0 +1,34 @@
+{% extends 'paciente_base.html' %}
+{% from 'ui.html' import icon %}
+{% from 'paciente_cita_ui.html' import fila %}
+{% block title %}Mis citas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='paciente_dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="pd-dashboard">
+  <header class="pd-header">
+    <div><p class="pc-kicker">Mi agenda</p><h1 class="pc-heading">Mis citas</h1></div>
+    <a class="pc-button" href="{{ url_for('portal.home', accion='agendar', _anchor='asistente') }}">{{ icon('calendar',17) }} Agendar cita</a>
+  </header>
+  <p class="pc-link-visit">¿Reservaste por WhatsApp o en recepción? <a href="{{ url_for('vinculos.reclamar') }}">Vincular una cita a mi cuenta</a></p>
+  <nav class="pd-tabs" aria-label="Filtrar citas">
+    {% for clave,nombre in filtros.items() %}<a href="{{ url_for('paciente.mis_citas', estado=clave) }}"{% if clave == filtro %} aria-current="page"{% endif %}>{{ nombre }}</a>{% endfor %}
+  </nav>
+  <section class="pc-card pd-history pd-list" aria-labelledby="citas-title">
+    <div class="pd-section-heading"><h2 id="citas-title">Citas {{ filtros[filtro]|lower }}</h2><span class="pd-zone">Hora de la sede · {{ clinica.timezone }}</span></div>
+    {% if citas.items %}
+    <div class="pd-rows">
+      {% for cita in citas.items %}{{ fila(cita, filtro=='proximas', clinica, ahora, puede_modificar) }}{% endfor %}
+    </div>
+    {% if citas.pages > 1 %}
+    <nav class="pd-pagination" aria-label="Páginas de citas">
+      {% if citas.has_prev %}<a href="{{ url_for('paciente.mis_citas', estado=filtro, pagina=citas.prev_num) }}">← Anterior</a>{% endif %}
+      <span>Página {{ citas.page }} de {{ citas.pages }}</span>
+      {% if citas.has_next %}<a href="{{ url_for('paciente.mis_citas', estado=filtro, pagina=citas.next_num) }}">Siguiente →</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="pd-empty"><span class="pd-icon">{{ icon('calendar',20) }}</span><p>{{ {'proximas':'Aún no tienes próximas citas.','anteriores':'Aún no tienes citas anteriores.','canceladas':'No tienes citas canceladas.'}[filtro] }}</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

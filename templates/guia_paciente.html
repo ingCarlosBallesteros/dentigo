@@ -1,0 +1,13 @@
+{% macro preguntas(titulo, guia, temas) %}
+  {% if guia %}
+    <section class="pc-card pc-guide">
+      <h2>{{ titulo }}</h2>
+      {% for tema in temas if tema in guia %}
+        <details{% if loop.first %} open{% endif %}>
+          <summary>{{ guia[tema].question }}</summary>
+          <p>{{ guia[tema].answer }}</p>
+        </details>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endmacro %}

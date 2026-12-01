@@ -1,0 +1,31 @@
+{% from 'ui.html' import icon %}
+{% macro acciones(cita, clinica, ahora, puede_modificar) %}
+  {% set mover = puede_modificar(cita, clinica.reschedule_hours, ahora) %}
+  {% set cancelar = puede_modificar(cita, clinica.cancel_hours, ahora) %}
+  <div class="pd-visit-actions">
+    {% if mover %}<a href="{{ url_for('portal.home', accion='reprogramar', cita=cita.code, _anchor='asistente') }}">Reprogramar</a>{% endif %}
+    {% if cancelar %}<a href="{{ url_for('portal.home', accion='cancelar', cita=cita.code, _anchor='asistente') }}">Cancelar cita</a>{% endif %}
+    <a href="{{ url_for('calendar_export.for_patient', code=cita.code) }}" download>{{ icon('calendar',15) }} Calendario (.ics)</a>
+  </div>
+  {% if not mover or not cancelar %}<p class="pd-policy">Para los cambios que requieren asistencia, <a href="{{ url_for('portal.home', accion='recepcion', _anchor='asistente') }}">habla con recepción</a>.</p>{% endif %}
+{% endmacro %}
+
+{% macro fecha_corta(cita) %}
+  {% set inicio = cita.local_start %}
+  <span class="pd-date" aria-hidden="true"><b>{{ '%02d'|format(inicio.day) }}</b><small>{{ ('ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic')[inicio.month-1] }}</small></span>
+{% endmacro %}
+
+{% macro fila(cita, vigente, clinica, ahora, puede_modificar) %}
+  <article class="pd-row">
+    {{ fecha_corta(cita) }}
+    <div class="pd-row-main">
+      <div class="pd-row-heading"><h3>{{ cita.service.name }}</h3>
+        <span class="pd-status {{ 'pd-muted' if not vigente }}">{{ 'Cancelada' if cita.status=='cancelled' else 'Confirmada' if vigente else 'Anterior' }}</span>
+      </div>
+      <p>{{ cita.professional.name }}</p>
+      <p><time datetime="{{ cita.start_at.isoformat() }}Z">{{ cita.local_start|fecha_paciente }} · {{ cita.local_start.strftime('%H:%M') }}</time></p>
+      <small class="pd-ref">{{ cita.code }}</small>
+      {% if vigente %}{{ acciones(cita, clinica, ahora, puede_modificar) }}{% endif %}
+    </div>
+  </article>
+{% endmacro %}

@@ -1,0 +1,63 @@
+{% extends 'paciente_base.html' %}
+{% from 'ui.html' import icon %}
+{% from 'paciente_cita_ui.html' import acciones, fila %}
+{% block title %}Mi panel{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='paciente_dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="pd-dashboard">
+  <header class="pd-header">
+    <div><p class="pc-kicker">Mi panel</p><h1 class="pc-heading">Hola, {{ cuenta.nombre.split()[0] }}.</h1></div>
+    <a class="pc-button" href="{{ url_for('portal.home', accion='agendar', _anchor='asistente') }}">{{ icon('calendar',18) }} Agendar cita</a>
+  </header>
+
+  <div class="pd-top-grid">
+    <section class="pd-next" aria-labelledby="next-title">
+      <div class="pd-next-heading"><h2 id="next-title">Tu próxima cita</h2>{% if proxima %}<span class="pd-status">Confirmada</span>{% endif %}</div>
+      {% if proxima %}
+        <h3>{{ proxima.service.name }}</h3>
+        <p class="pd-byline">{{ proxima.professional.name }}</p>
+        <p class="pd-next-when">{{ icon('clock',18) }} <time datetime="{{ proxima.start_at.isoformat() }}Z">{{ proxima.local_start|fecha_paciente }} · {{ proxima.local_start.strftime('%H:%M') }}</time></p>
+        <p class="pd-next-ref">Comprobante {{ proxima.code }}</p>
+        {{ acciones(proxima, clinica, ahora, puede_modificar) }}
+      {% else %}
+        <h3>Tu agenda está libre.</h3>
+        <p class="pd-byline">Elige el servicio y la hora de tu próxima visita.</p>
+        <a href="{{ url_for('portal.home', accion='agendar', _anchor='asistente') }}" class="pd-hero-link">Buscar un horario {{ icon('arrow',16) }}</a>
+      {% endif %}
+    </section>
+
+    <nav class="pd-shortcuts" aria-label="Gestiones del paciente">
+      {% for ico,titulo,detalle,destino in [('calendar','Mis citas','Próximas, anteriores y canceladas','paciente.mis_citas'),('wallet','Mis pagos','Saldos, abonos y recibos','pagos.mis_pagos'),('pin','Cómo llegar',clinica.address or 'Ubicación del consultorio','paciente_info.sede'),('contacts','Mi perfil','Datos de contacto y contraseña','cuenta.perfil')] %}
+      <a href="{{ url_for(destino) }}" class="pd-shortcut"><span class="pd-icon">{{ icon(ico,21) }}</span><span><strong>{{ titulo }}</strong><small>{{ detalle }}</small></span>{{ icon('arrow',17) }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="pd-bottom-grid">
+    <section class="pc-card pd-history" aria-labelledby="history-title">
+      <div class="pd-section-heading"><h2 id="history-title">Historial de citas</h2></div>
+      {% if recientes %}
+      <div class="pd-rows">
+        {% for cita in recientes %}{{ fila(cita, false, clinica, ahora, puede_modificar) }}{% endfor %}
+      </div>
+      {% else %}<div class="pd-empty"><span class="pd-icon">{{ icon('calendar',20) }}</span><p>Aquí aparecerán tus citas anteriores y canceladas.</p></div>{% endif %}
+      <div class="pd-history-links">
+        <a href="{{ url_for('paciente.mis_citas', estado='anteriores') }}">Ver anteriores {{ icon('arrow',14) }}</a>
+        <a href="{{ url_for('paciente.mis_citas', estado='canceladas') }}">Ver canceladas {{ icon('arrow',14) }}</a>
+      </div>
+    </section>
+
+    <aside class="pd-side">
+      <section class="pc-card pd-setting" id="recordatorios" aria-labelledby="notice-title">
+        <div class="pd-section-heading"><h2 id="notice-title">{{ icon('bell',19) }} Recordatorios</h2><span class="pd-status {{ 'pd-muted' if not recordatorios }}">{{ 'Activos' if recordatorios else 'Inactivos' }}</span></div>
+        <p>Consulta los avisos de tus próximas citas en el chat del portal.</p>
+        <form method="post" action="{{ url_for('paciente.recordatorios') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="pd-inline-button" name="recibir" value="{{ 'no' if recordatorios else 'si' }}">{{ 'Desactivar' if recordatorios else 'Activar' }} recordatorios</button>
+        </form>
+      </section>
+      <a class="pc-card pd-support" href="{{ url_for('portal.home', accion='recepcion', _anchor='asistente') }}"><span class="pd-icon">{{ icon('chat',20) }}</span><strong>Hablar con recepción</strong>{{ icon('arrow',18) }}</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

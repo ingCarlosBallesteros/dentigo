@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "entorno": "macOS arm64 · Python 3.13 · MySQL Community Server 8.4.11",
+  "unittest_en_escritorio": {
+    "pruebas": 43,
+    "errores": 0,
+    "segundos": 5.142
+  },
+  "prueba_navegador": "Chrome, escritorio y ancho móvil de 390 px. Reserva, filtro de agenda, reprogramación, cancelación, navegación e inicio de sesión comprobados.",
+  "primera_apertura": "Instalación desde wheels locales; instancia MySQL nueva; posterior reinicio y acceso verificado en 127.0.0.1:8765.",
+  "whatsapp": "20 pruebas locales con MySQL y proveedor HTTP simulado. Sin envíos reales ni credenciales de Meta.",
+  "integridad": {
+    "intentos_concurrentes": 100,
+    "reservas_creadas": 1,
+    "rechazados": 99,
+    "fallos_inducidos_en_reprogramacion": 20,
+    "citas_originales_conservadas": 20
+  },
+  "pendiente": [
+    "Cuenta, número, plantilla aprobada y extremos Android/iOS/Web en WhatsApp Business",
+    "Operación continua durante 30 días",
+    "Prueba moderada con 5 participantes",
+    "Configuración y verificación de infraestructura del consultorio para producción"
+  ]
+}
